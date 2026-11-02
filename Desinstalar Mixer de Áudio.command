@@ -27,7 +27,7 @@ is_ours() { local b="$1" o; for o in "${OUR_IDS[@]}"; do [ "$b" = "$o" ] && retu
 # Quota um caminho com ASPAS SIMPLES preservando os bytes LITERAIS (igual ao shellQuote do Swift).
 # Mais robusto que `printf %q` do bash 3.2, que reescrevia caracteres acentuados (Á) em octal e, sob o
 # locale C do `do shell script` root, NÃO casava o arquivo — deixando cópias acentuadas para trás.
-sq() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
+sq() { builtin printf "'%s'" "$(builtin printf '%s' "$1" | /usr/bin/sed "s/'/'\\\\''/g")"; }
 
 echo "════════════════════════════════════════════════════════════"
 echo "   Desinstalador completo — Mixer de Áudio"
@@ -69,118 +69,287 @@ if [ -d "$CANON" ]; then
 fi
 if [ "${#APPS[@]}" -eq 0 ]; then echo "   (nenhum app encontrado)"; else printf "   • %s\n" "${APPS[@]}"; fi
 
-# 2) Prepara somente scripts e coordenação privados. Até a confirmação da senha, não executa
-#    utilitários do app nem altera login, agregado, LaunchServices, preferências ou processos.
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/mixer-uninstall-work.XXXXXX")" || { echo "erro: mktemp"; exit 1; }
-PRIV=""
-UTILITY_WORKER=""
-cleanup() {
-  if [ -n "$UTILITY_WORKER" ]; then
-    if [ ! -f "${UTILITY_DONE:-}" ]; then
-      kill -TERM "$UTILITY_WORKER" >/dev/null 2>&1 || true
-    fi
-    wait "$UTILITY_WORKER" >/dev/null 2>&1 || true
-  fi
-  [ -n "$PRIV" ] && rm -f "$PRIV"
-  rm -rf "$WORK"
+# 2) Congela o código da transação nos argumentos antes da autorização. Não há
+# scripts temporários interpretados pelo root nem marcadores root em pastas da usuária.
+MIXER_UNINSTALL_UID="$(/usr/bin/id -u)"
+if [[ ! "$MIXER_UNINSTALL_UID" =~ ^[0-9]+$ ]] || [ "$MIXER_UNINSTALL_UID" -eq 0 ]; then
+  echo "ERRO: abra este desinstalador como a usuária normal, sem sudo." >&2
+  exit 1
+fi
+IFS= builtin read -r -d '' MIXER_UNINSTALL_USER_CODE <<'MIXER_UNINSTALL_USER' || true
+set -euo pipefail
+mixer_mode="$1"; shift
+mixer_is_ours() {
+  case "$1" in com.local.mixerdeaudio|com.local.mixerdeaudio1024|com.local.voicemod|com.local.voicemod1024) return 0 ;; *) return 1 ;; esac
 }
-trap cleanup EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
-AUTHORIZED="$WORK/authorized"
-UTILITY_DONE="$WORK/utility-done"
-
-# Os utilitários rodam como a usuária, nos caminhos ORIGINAIS: SMAppService.mainApp pertence
-# ao bundle em execução. Uma cópia temporária não comprova a identidade do login item original.
-# O trabalhador espera o marcador escrito só pelo comando autorizado, após revalidar os IDs.
-run_authorized_utilities() {
-  mixer_utility_pid=""
-  trap '[ -z "$mixer_utility_pid" ] || kill -KILL "$mixer_utility_pid" >/dev/null 2>&1 || true' EXIT
-  trap 'exit 1' INT TERM
-  while [ ! -f "$AUTHORIZED" ]; do sleep 0.1; done
-  mixer_utility_status=0
-  for app in ${APPS[@]+"${APPS[@]}"}; do
-    bid=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist" 2>/dev/null)
-    if ! is_ours "${bid:-}"; then mixer_utility_status=1; break; fi
-    exe="$app/Contents/MacOS/MixerDeAudio"
-    [ -x "$exe" ] || continue
-    "$exe" --unregister-login --destroy-legacy-aggregate >/dev/null 2>&1 &
-    mixer_utility_pid=$!
-    mixer_wait=0
-    while kill -0 "$mixer_utility_pid" >/dev/null 2>&1 && [ "$mixer_wait" -lt 150 ]; do
-      sleep 0.1
-      mixer_wait=$((mixer_wait + 1))
-    done
-    if kill -0 "$mixer_utility_pid" >/dev/null 2>&1; then
-      kill -KILL "$mixer_utility_pid" >/dev/null 2>&1 || true
-      wait "$mixer_utility_pid" >/dev/null 2>&1 || true
-      mixer_utility_status=1
-    elif ! wait "$mixer_utility_pid"; then
-      mixer_utility_status=1
-    fi
+mixer_validate_app() {
+  local app="$1" bid
+  if [ ! -e "$app" ] && [ ! -L "$app" ]; then return 0; fi
+  test -d "$app" && test ! -L "$app" && test ! -L "$app/Contents" &&
+    test -f "$app/Contents/Info.plist" && test ! -L "$app/Contents/Info.plist" || return 1
+  bid="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" || return 1
+  mixer_is_ours "$bid"
+}
+mixer_user_removable() {
+  local app="$1" parent
+  if [ ! -e "$app" ] && [ ! -L "$app" ]; then return 0; fi
+  mixer_validate_app "$app" || return 1
+  parent="$(/usr/bin/dirname "$app")" || return 1
+  test -w "$parent" && test -x "$parent"
+}
+# Toda validação antecede qualquer utilitário, para uma identidade trocada não
+# produzir uma operação parcial silenciosa. Executar esses binários nunca exige root.
+for mixer_app in "$@"; do mixer_validate_app "$mixer_app" || exit 1; done
+case "$mixer_mode" in
+  validate) exit 0 ;;
+  removable) for mixer_app in "$@"; do mixer_user_removable "$mixer_app" || exit 1; done ;;
+  utilities)
     mixer_utility_pid=""
-    [ "$mixer_utility_status" = 0 ] || break
-  done
-  # Publica o status inteiro de uma vez: existir não pode significar arquivo ainda vazio.
-  printf '%s\n' "$mixer_utility_status" > "$WORK/utility-result" &&
-    mv "$WORK/utility-result" "$UTILITY_DONE" || exit 1
-  exit "$mixer_utility_status"
+    trap '[ -z "$mixer_utility_pid" ] || /bin/kill -KILL "$mixer_utility_pid" >/dev/null 2>&1 || true' EXIT
+    trap 'exit 1' INT TERM
+    for mixer_app in "$@"; do
+      mixer_validate_app "$mixer_app" || exit 1
+      mixer_exe="$mixer_app/Contents/MacOS/MixerDeAudio"
+      [ -x "$mixer_exe" ] || continue
+      test ! -L "$mixer_app/Contents/MacOS" && test -f "$mixer_exe" && test ! -L "$mixer_exe" || exit 1
+      "$mixer_exe" --unregister-login --destroy-legacy-aggregate >/dev/null 2>&1 &
+      mixer_utility_pid=$!
+      mixer_wait=0
+      while /bin/kill -0 "$mixer_utility_pid" >/dev/null 2>&1 && [ "$mixer_wait" -lt 150 ]; do
+        /bin/sleep 0.1; mixer_wait=$((mixer_wait + 1))
+      done
+      if /bin/kill -0 "$mixer_utility_pid" >/dev/null 2>&1; then
+        /bin/kill -KILL "$mixer_utility_pid" >/dev/null 2>&1 || true
+        wait "$mixer_utility_pid" >/dev/null 2>&1 || true
+        mixer_utility_pid=""
+        exit 1
+      fi
+      wait "$mixer_utility_pid" || exit 1
+      mixer_utility_pid=""
+    done ;;
+  remove)
+    for mixer_app in "$@"; do
+      if [ ! -e "$mixer_app" ] && [ ! -L "$mixer_app" ]; then continue; fi
+      mixer_user_removable "$mixer_app" || exit 1
+      /bin/rm -rf -- "$mixer_app"
+      test ! -e "$mixer_app" && test ! -L "$mixer_app" || exit 1
+    done ;;
+  *) exit 1 ;;
+esac
+MIXER_UNINSTALL_USER
+IFS= builtin read -r -d '' MIXER_UNINSTALL_ROOT_CODE <<'MIXER_UNINSTALL_ROOT' || true
+set -euo pipefail
+[ "$(/usr/bin/id -u)" -eq 0 ] && [ "$#" -ge 3 ] || exit 1
+mixer_uid="$1"; mixer_user_home="$2"; mixer_user_code="$3"; shift 3
+[[ "$mixer_uid" =~ ^[0-9]+$ ]] && [ "$mixer_uid" -ne 0 ] || exit 1
+mixer_private=""; mixer_preserve_private=0; mixer_slot=0; mixer_user_capture=""
+mixer_driver='/Library/Audio/Plug-Ins/HAL/MixerDeAudioDriver.driver'
+mixer_cleanup() {
+  local status=$?
+  trap - EXIT
+  # Um container entregue à usuária nunca é limpo recursivamente pelo root.
+  if [ -n "$mixer_user_capture" ] && { [ -e "$mixer_user_capture" ] || [ -L "$mixer_user_capture" ]; }; then
+    if ! /bin/rmdir -- "$mixer_user_capture" 2>/dev/null; then
+      echo "ERRO: cópia preservada para recuperação em $mixer_user_capture; a limpeza restante não foi autorizada." >&2
+    fi
+  fi
+  if [ -n "$mixer_private" ]; then
+    if [ "$mixer_preserve_private" -eq 1 ]; then
+      echo "ERRO: um bundle foi preservado para recuperação em $mixer_private; nenhuma limpeza de preferências foi autorizada." >&2
+    else
+      /bin/rm -rf -- "$mixer_private"
+    fi
+  fi
+  exit "$status"
 }
+trap mixer_cleanup EXIT
+mixer_trusted_directory() {
+  local directory="$1" mode
+  test -d "$directory" && test ! -L "$directory" || return 1
+  test "$(/usr/bin/stat -f %u "$directory")" = 0 || return 1
+  mode="$(/usr/bin/stat -f %p "$directory")" || return 1
+  (( (8#$mode & 0022) == 0 )) || return 1
+  [ "$(/bin/ls -lde "$directory" | /usr/bin/wc -l)" -eq 1 ]
+}
+mixer_prepare_private() {
+  [ -z "$mixer_private" ] || return 0
+  mixer_trusted_directory / && mixer_trusted_directory /private || return 1
+  test -d /private/tmp && test ! -L /private/tmp && test "$(/usr/bin/stat -f %u /private/tmp)" = 0 || return 1
+  local mode
+  mode="$(/usr/bin/stat -f %p /private/tmp)" || return 1
+  (( (8#$mode & 01000) != 0 )) || return 1
+  [ "$(/bin/ls -lde /private/tmp | /usr/bin/wc -l)" -eq 1 ] || return 1
+  umask 077
+  mixer_private="$(/usr/bin/mktemp -d /private/tmp/MixerDeAudio-uninstall-root.XXXXXXXX)" || return 1
+  /bin/chmod -N "$mixer_private" && /bin/chmod 700 "$mixer_private"
+}
+# Só árvores já pertencentes ao root e não graváveis pela usuária podem ser
+# apagadas como root. Mover uma árvore da usuária não revoga FDs já abertos.
+mixer_root_tree_trusted() {
+  local bundle="$1" entry mode device
+  mixer_prepare_private || return 1
+  device="$(/usr/bin/stat -f %d "$bundle")" || return 1
+  /usr/bin/find -x "$bundle" -print0 > "$mixer_private/tree-list" || return 1
+  while IFS= read -r -d '' entry; do
+    test ! -L "$entry" && { test -d "$entry" || test -f "$entry"; } || return 1
+    [ "$(/usr/bin/stat -f %d "$entry")" = "$device" ] || return 1
+    [ "$(/usr/bin/stat -f %u "$entry")" = 0 ] || return 1
+    mode="$(/usr/bin/stat -f %p "$entry")" || return 1
+    (( (8#$mode & 0022) == 0 )) || return 1
+    [ "$(/bin/ls -lde "$entry" | /usr/bin/wc -l)" -eq 1 ] || return 1
+  done < "$mixer_private/tree-list"
+}
+mixer_bundle_id() {
+  local bundle="$1"
+  test -d "$bundle" && test ! -L "$bundle" && test ! -L "$bundle/Contents" &&
+    test -f "$bundle/Contents/Info.plist" && test ! -L "$bundle/Contents/Info.plist" || return 1
+  /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$bundle/Contents/Info.plist"
+}
+mixer_owned_id() {
+  case "$1:$2" in
+    driver:com.local.mixerdeaudio.driver|app:com.local.mixerdeaudio|app:com.local.mixerdeaudio1024|app:com.local.voicemod|app:com.local.voicemod1024) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+mixer_direct_system_app() {
+  case "$1" in /Applications/*.app) ;; *) return 1 ;; esac
+  case "${1#/Applications/}" in */*|''|.|..) return 1 ;; esac
+}
+mixer_app_requires_root() {
+  mixer_direct_system_app "$1" && [ "$(/usr/bin/stat -f %u "$1")" = 0 ]
+}
+mixer_trusted_applications() {
+  local mode
+  mixer_trusted_directory / || return 1
+  test -d /Applications && test ! -L /Applications && test "$(/usr/bin/stat -f %u /Applications)" = 0 || return 1
+  mode="$(/usr/bin/stat -f %p /Applications)" || return 1
+  (( (8#$mode & 0002) == 0 )) || return 1
+  # /Applications normalmente é root:admin 0775. Somente o filho DIRETO será
+  # renomeado: nunca percorremos uma subpasta mutável com privilégios elevados.
+  if (( (8#$mode & 0020) != 0 )); then
+    [ "$(/usr/bin/stat -f %g /Applications)" = 80 ] || return 1
+  fi
+  [ "$(/bin/ls -lde /Applications | /usr/bin/wc -l)" -eq 1 ]
+}
+mixer_remove_system_bundle() {
+  local bundle="$1" kind="$2" original_id captured_id captured
+  if [ ! -e "$bundle" ] && [ ! -L "$bundle" ]; then return 0; fi
+  if [ "$kind" = app ]; then
+    mixer_trusted_applications || return 1
+  else
+    local parent
+    for parent in / /Library /Library/Audio /Library/Audio/Plug-Ins /Library/Audio/Plug-Ins/HAL; do
+      mixer_trusted_directory "$parent" || return 1
+    done
+  fi
+  original_id="$(mixer_bundle_id "$bundle")" && mixer_owned_id "$kind" "$original_id" || return 1
+  mixer_root_tree_trusted "$bundle" || return 1
+  mixer_slot=$((mixer_slot + 1))
+  captured="$mixer_private/bundle-$mixer_slot"
+  # rename(2), sem o fallback cp+rm do mv quando o volume muda. O destino é novo
+  # e inacessível à usuária. Só o objeto revalidado DEPOIS da captura é apagado.
+  mixer_preserve_private=1
+  /usr/bin/perl -e 'rename($ARGV[0], $ARGV[1]) or die "rename recusado: $!\n"' -- "$bundle" "$captured" || return 1
+  mixer_root_tree_trusted "$captured" || return 1
+  captured_id="$(mixer_bundle_id "$captured")" && [ "$captured_id" = "$original_id" ] &&
+    mixer_owned_id "$kind" "$captured_id" || return 1
+  /bin/rm -rf -- "$captured" || return 1
+  test ! -e "$captured" && test ! -L "$captured" || return 1
+  mixer_preserve_private=0
+}
+# Uma conta padrão pode possuir o app sem poder remover seu nome de /Applications.
+# Root só captura o filho direto. A árvore continua sendo apagada exclusivamente
+# pelo UID original, num container separado que nunca recebe inventários do root.
+mixer_remove_user_system_app() {
+  local bundle="$1" original_id captured_id captured
+  if [ ! -e "$bundle" ] && [ ! -L "$bundle" ]; then return 0; fi
+  mixer_direct_system_app "$bundle" && mixer_trusted_applications || return 1
+  [ "$(/usr/bin/stat -f %u "$bundle")" = "$mixer_uid" ] || return 1
+  original_id="$(mixer_bundle_id "$bundle")" && mixer_owned_id app "$original_id" || return 1
+  mixer_prepare_private || return 1
+  mixer_user_capture="$(/usr/bin/mktemp -d /private/tmp/MixerDeAudio-uninstall-user.XXXXXXXX)" || return 1
+  /bin/chmod -N "$mixer_user_capture" && /bin/chmod 700 "$mixer_user_capture" || return 1
+  captured="$mixer_user_capture/${bundle##*/}"
+  # mixer_user_capture já está armado: mesmo rename seguido de erro preserva tudo.
+  /usr/bin/perl -e 'rename($ARGV[0], $ARGV[1]) or die "rename recusado: $!\n"' -- "$bundle" "$captured" || return 1
+  mixer_trusted_applications && mixer_trusted_directory "$mixer_user_capture" || return 1
+  [ "$(/usr/bin/stat -f %u "$captured")" = "$mixer_uid" ] || return 1
+  captured_id="$(mixer_bundle_id "$captured")" && [ "$captured_id" = "$original_id" ] &&
+    mixer_owned_id app "$captured_id" || return 1
+  /usr/sbin/chown "$mixer_uid" "$mixer_user_capture" || return 1
+  mixer_as_user remove "$captured" || return 1
+  if [ -e "$mixer_user_capture" ] || [ -L "$mixer_user_capture" ]; then
+    /bin/rmdir -- "$mixer_user_capture" || return 1
+  fi
+  mixer_user_capture=""
+}
+mixer_as_user() {
+  # launchctl muda a sessão bootstrap, não o UID. sudo -u é indispensável aqui.
+  /bin/launchctl asuser "$mixer_uid" /usr/bin/sudo -n -u "#$mixer_uid" -- \
+    /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$mixer_user_home" \
+    /bin/bash --noprofile --norc -c "$mixer_user_code" mixer-uninstall-user "$@"
+}
+# A senha já foi confirmada, mas ainda não houve utilitários, remoções ou limpeza.
+if [ -e "$mixer_driver" ] || [ -L "$mixer_driver" ]; then
+  for mixer_parent in / /Library /Library/Audio /Library/Audio/Plug-Ins /Library/Audio/Plug-Ins/HAL; do
+    mixer_trusted_directory "$mixer_parent" || exit 1
+  done
+  mixer_id="$(mixer_bundle_id "$mixer_driver")" && mixer_owned_id driver "$mixer_id" || exit 1
+  mixer_root_tree_trusted "$mixer_driver" || exit 1
+fi
+for mixer_app in "$@"; do
+  if [ ! -e "$mixer_app" ] && [ ! -L "$mixer_app" ]; then continue; fi
+  if mixer_direct_system_app "$mixer_app"; then
+    mixer_trusted_applications || exit 1
+    if mixer_app_requires_root "$mixer_app"; then
+      mixer_root_tree_trusted "$mixer_app" || exit 1
+    else
+      [ "$(/usr/bin/stat -f %u "$mixer_app")" = "$mixer_uid" ] || exit 1
+    fi
+  else
+    mixer_as_user removable "$mixer_app" || exit 1
+  fi
+done
+if [ "$#" -gt 0 ]; then
+  mixer_as_user validate "$@" || exit 1
+  mixer_as_user utilities "$@" || exit 1
+fi
+if [ -e "$mixer_driver" ] || [ -L "$mixer_driver" ]; then
+  mixer_remove_system_bundle "$mixer_driver" driver || exit 1
+  /usr/bin/killall coreaudiod >/dev/null 2>&1 || true
+fi
+for mixer_app in "$@"; do
+  if [ ! -e "$mixer_app" ] && [ ! -L "$mixer_app" ]; then continue; fi
+  if mixer_app_requires_root "$mixer_app"; then
+    mixer_remove_system_bundle "$mixer_app" app || exit 1
+  elif mixer_direct_system_app "$mixer_app"; then
+    mixer_remove_user_system_app "$mixer_app" || exit 1
+  else
+    mixer_as_user remove "$mixer_app" || exit 1
+  fi
+done
+MIXER_UNINSTALL_ROOT
+MIXER_UNINSTALL_COMMAND="/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash --noprofile --norc -c $(sq "$MIXER_UNINSTALL_ROOT_CODE") mixer-uninstall $(sq "$MIXER_UNINSTALL_UID") $(sq "$HOME") $(sq "$MIXER_UNINSTALL_USER_CODE")"
+for app in ${APPS[@]+"${APPS[@]}"}; do MIXER_UNINSTALL_COMMAND="$MIXER_UNINSTALL_COMMAND $(sq "$app")"; done
 
-# 3) PARTE DESTRUTIVA — UMA senha (diálogo do macOS). Remove somente bundles comprovados por id.
-#    CoreAudio é recarregado só se o driver próprio foi removido. Nenhum processo é morto por nome.
 echo "2) Removendo o app e o driver próprio (vai pedir a sua senha)…"
-PRIV="$(mktemp "${TMPDIR:-/tmp}/mixer-uninstall-priv.XXXXXX")" || { echo "erro: mktemp"; exit 1; }
-{
-  echo '#!/bin/bash'
-  echo 'mixer_driver_removed=0'
-  echo 'if [ "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "/Library/Audio/Plug-Ins/HAL/MixerDeAudioDriver.driver/Contents/Info.plist" 2>/dev/null)" = "com.local.mixerdeaudio.driver" ]; then'
-  echo '  rm -rf "/Library/Audio/Plug-Ins/HAL/MixerDeAudioDriver.driver" && mixer_driver_removed=1'
-  echo 'fi'
-  # Revalida o id dentro do passo autorizado: a lista antiga não basta se o caminho mudou.
-  for app in ${APPS[@]+"${APPS[@]}"}; do
-    printf 'mixer_app_id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" %s 2>/dev/null)\n' "$(sq "$app/Contents/Info.plist")"
-    printf 'case "$mixer_app_id" in com.local.mixerdeaudio|com.local.mixerdeaudio1024|com.local.voicemod|com.local.voicemod1024) rm -rf %s ;; esac\n' "$(sq "$app")"
-  done
-  echo 'if [ "$mixer_driver_removed" = 1 ]; then /usr/bin/killall coreaudiod >/dev/null 2>&1 || true; fi'
-  echo "exit 0"
-} > "$PRIV"
-chmod +x "$PRIV"
-GATE="$WORK/authorized-removal.sh"
-{
-  echo '#!/bin/bash'
-  # Nenhum marcador é publicado se um bundle foi substituído desde a descoberta.
-  for app in ${APPS[@]+"${APPS[@]}"}; do
-    printf '[ -d %s ] && [ ! -L %s ] || exit 1\n' "$(sq "$app")" "$(sq "$app")"
-    printf 'mixer_app_id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" %s 2>/dev/null)\n' "$(sq "$app/Contents/Info.plist")"
-    echo 'case "$mixer_app_id" in com.local.mixerdeaudio|com.local.mixerdeaudio1024|com.local.voicemod|com.local.voicemod1024) ;; *) exit 1 ;; esac'
-  done
-  echo 'if [ -e "/Library/Audio/Plug-Ins/HAL/MixerDeAudioDriver.driver" ] || [ -L "/Library/Audio/Plug-Ins/HAL/MixerDeAudioDriver.driver" ]; then'
-  echo '  [ ! -L "/Library/Audio/Plug-Ins/HAL/MixerDeAudioDriver.driver" ] || exit 1'
-  echo '  [ "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "/Library/Audio/Plug-Ins/HAL/MixerDeAudioDriver.driver/Contents/Info.plist" 2>/dev/null)" = "com.local.mixerdeaudio.driver" ] || exit 1'
-  echo 'fi'
-  printf ': > %s || exit 1\n' "$(sq "$AUTHORIZED")"
-  echo 'mixer_wait=0'
-  printf 'while [ ! -f %s ]; do\n' "$(sq "$UTILITY_DONE")"
-  echo '  [ "$mixer_wait" -lt 1200 ] || exit 1'
-  echo '  sleep 0.1; mixer_wait=$((mixer_wait + 1))'
-  echo 'done'
-  printf '[ "$(cat %s)" = 0 ] || exit 1\n' "$(sq "$UTILITY_DONE")"
-  printf '/bin/bash %s\n' "$(sq "$PRIV")"
-} > "$GATE"
-run_authorized_utilities &
-UTILITY_WORKER=$!
-if osascript -e "do shell script \"/bin/bash '$GATE'\" with administrator privileges" >/dev/null 2>&1; then
-  wait "$UTILITY_WORKER" >/dev/null 2>&1 || true
-  UTILITY_WORKER=""
-  # O exit autorizado não comprova remoção. Se houver resíduo, preserva as demais configurações.
+MIXER_UNINSTALL_RESULT="$(/usr/bin/osascript -e '
+  on run argv
+    try
+      do shell script (item 1 of argv) with administrator privileges
+      return "MIXER_UNINSTALL_OK"
+    on error messageText number errorNumber
+      if errorNumber is -128 then return "MIXER_UNINSTALL_CANCELLED"
+      return "MIXER_UNINSTALL_FAILED: " & messageText
+    end try
+  end run
+' "$MIXER_UNINSTALL_COMMAND" 2>&1)"
+if [ "$MIXER_UNINSTALL_RESULT" = MIXER_UNINSTALL_OK ]; then
+  # Sucesso administrativo não basta: confira também os caminhos originais.
   RESIDUO=""
   if [ -e "/Library/Audio/Plug-Ins/HAL/MixerDeAudioDriver.driver" ] || [ -L "/Library/Audio/Plug-Ins/HAL/MixerDeAudioDriver.driver" ]; then RESIDUO="o dispositivo de áudio"; fi
   for app in ${APPS[@]+"${APPS[@]}"}; do
-    if [ -e "$app" ] || [ -L "$app" ]; then
-      RESIDUO="${RESIDUO:+$RESIDUO e }uma cópia do app"
-      break
-    fi
+    if [ -e "$app" ] || [ -L "$app" ]; then RESIDUO="${RESIDUO:+$RESIDUO e }uma cópia do app"; break; fi
   done
   if [ -n "$RESIDUO" ]; then
     echo "   ⚠ remoção incompleta: $RESIDUO ainda está no disco. Login/agregado podem já ter sido alterados; a limpeza restante não foi executada."
@@ -207,10 +376,11 @@ if osascript -e "do shell script \"/bin/bash '$GATE'\" with administrator privil
   ' >/dev/null 2>&1 || true
   echo "   ✓ apps e driver próprios removidos; dispositivos de terceiros preservados"
 else
-  if [ -f "$AUTHORIZED" ]; then
-    echo "   ⚠ a remoção autorizada não terminou. Login/agregado podem já ter sido alterados; a limpeza restante não foi executada."
+  if [ "$MIXER_UNINSTALL_RESULT" = MIXER_UNINSTALL_CANCELLED ]; then
+    echo "   ⚠ senha não confirmada — nenhuma alteração foi iniciada."
   else
-    echo "   ⚠ senha não confirmada ou validação recusada — nenhuma alteração foi iniciada."
+    echo "   ⚠ a remoção não terminou. Se a senha foi confirmada, login/agregado podem já ter sido alterados; a limpeza restante não foi executada."
+    printf '%s\n' "$MIXER_UNINSTALL_RESULT" >&2
   fi
   exit 1
 fi

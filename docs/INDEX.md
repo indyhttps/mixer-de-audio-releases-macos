@@ -1,23 +1,26 @@
 # Mapa do projeto
 
-**Versão atual:** 5.12.8 · **Driver:** 1.6 · **Mínimo:** macOS 15
+**Versão deste manual:** 5.12.10 · **Distribuição:** Developer ID e notarização · **Driver:** 1.6 · **Mínimo:** macOS 15
 
-Este mapa reúne os caminhos para usar, desenvolver, verificar e distribuir o Mixer de Áudio. A **5.12.8** conserva o acabamento durante a interação, com superfícies discretas, controles neutros e painel inteiro no canto superior direito, ajustado à área útil do monitor sem rolagem. Corrige também a pintura do puxador compacto e protege aplicativo e driver contra downgrade depois da autorização. O processamento de voz, driver 1.6, gate, buffers e medidores permanecem iguais. As [notas atuais](releases/5.12.8.md) registram resultados e limites; versões anteriores conservam seus artefatos e evidências próprios.
+Este mapa reúne os caminhos para usar, desenvolver, verificar e distribuir o Mixer de Áudio. A **5.12.10** elimina a consulta adicional de atualização ao gerar diagnósticos, esclarece os dados técnicos enviados e aplica imediatamente a preferência de telemetria, preservando o processamento de voz, os presets, o driver 1.6 e o visual aprovado. Foi instalada e notarizada localmente, com Developer ID, Hardened Runtime, timestamp e Gatekeeper conferidos. Suas [notas](releases/5.12.10.md) reúnem as evidências e o QA restante. Os downloads ficam nas [releases oficiais](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases); versões anteriores conservam seus artefatos e evidências próprios.
 
 ## Por onde começar
 
 | Quero… | Abrir |
 |---|---|
 | Instalar ou usar o aplicativo | [Manual de uso](../README.md) |
+| Conhecer o propósito e a apresentação do app | [Sua voz, do seu jeito](APRESENTACAO.md) |
 | Configurar microfone e chamada | [Configurar a chamada](../README.md#configurar-a-chamada) |
 | Fixar ou retirar o aplicativo do Dock | [Usar o Dock](../README.md#usar-o-dock) |
 | Ajustar gate, canal e monitor | [Gate, canal e monitor](../README.md#gate-canal-e-monitor) |
 | Guardar presets e configuração | [Presets, backup e atraso](../README.md#presets-backup-e-atraso) |
 | Resolver falta de som | [Roteiro de diagnóstico](../README.md#quando-falta-som) |
 | Entender o código e compilar | [Guia de desenvolvimento](DEVELOPMENT.md) |
+| Preparar assinatura Apple, notarização e Xcode Cloud | [Apple Developer no Mixer](APPLE-DEVELOPER.md) |
 | Conferir cenários testados e pendentes | [Compatibilidade](COMPATIBILITY.md) |
-| Ver a entrega atual | [Notas 5.12.8](releases/5.12.8.md) |
-| Consultar a entrega anterior | [Notas 5.12.7](releases/5.12.7.md) |
+| Conferir a versão instalada e notarizada localmente | [Notas 5.12.10](releases/5.12.10.md) |
+| Baixar a versão desta entrega | [Release 5.12.10](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.10) |
+| Consultar a publicação anterior | [Notas 5.12.8](releases/5.12.8.md) |
 | Consultar decisões e versões anteriores | [Histórico](CHANGELOG.md) |
 
 ## Pastas e arquivos principais
@@ -51,7 +54,7 @@ Os caminhos de fonte e ferramentas abaixo pertencem ao [repositório privado](ht
 | Responsabilidade | Arquivos em `Sources/MixerDeAudio/` |
 |---|---|
 | Início e coordenação | `main.swift`, `AppDelegate.swift`, `MixerDeAudioController.swift`, `ControlWindow.swift` |
-| Instalação e registro no macOS | `Bootstrap.swift`, `InstalledApplicationRegistration.swift` |
+| Instalação, remoção e registro no macOS | `Bootstrap.swift`, `AuthorizedInstallation.swift`, `AuthorizedRemoval.swift`, `InstalledApplicationRegistration.swift` |
 | Painel e componentes visuais | `ContentView.swift`, `CCComponents.swift`, `DesignTokens.swift` |
 | Janelas auxiliares | `PreferencesView.swift`, `PresetsView.swift`, `GuideView.swift`, `DiagnosticsView.swift` |
 | Captura e caminho de áudio | `CaptureUnit.swift`, `AudioGraph.swift`, `AudioDeviceMonitor.swift`, `FormantPitchAU.swift` |
@@ -99,8 +102,8 @@ Execute os comandos a partir da raiz do código-fonte. O [guia de desenvolviment
 | Rodar testes de manifesto, instalação e publicação | `python3 -m unittest discover -s Tests/Release -p 'test_*.py'` |
 | Compilar app e driver universais | `./build.sh` |
 | Preparar e validar os dois ZIPs | `./release.sh` |
-| Conferir o plano de publicação | `./publicar.sh docs/releases/5.12.8.md --dry-run` |
-| Publicar o mesmo fonte e os pacotes já validados | `./publicar.sh docs/releases/5.12.8.md` |
+| Conferir o plano de publicação, após preparar pacotes válidos | `./publicar.sh docs/releases/5.12.10.md --dry-run` |
+| Publicar a 5.12.10 somente após validação e autorização | `./publicar.sh docs/releases/5.12.10.md` |
 | Remover a própria instalação | `Desinstalar Mixer de Áudio.command` ou a opção Desinstalar no app |
 
 | Ferramentas em `tools/` | Responsabilidade |
@@ -110,7 +113,7 @@ Execute os comandos a partir da raiz do código-fonte. O [guia de desenvolviment
 | `check-bundle.py` | Estrutura, identidade, arquitetura, mínimo macOS e selos do bundle |
 | `release_manifest.py`, `publish_release.py` | Vínculo de fonte/commit/binários/ZIPs e publicação retomável |
 | `sign-release.swift` | Assinatura Ed25519 do ZIP público |
-| `notarize.sh`, `MixerDeAudio.entitlements` | Fluxo de assinatura Apple/notarização quando as credenciais reais estiverem disponíveis |
+| `notarize.sh`, `MixerDeAudio.entitlements` | Assinatura Apple e notarização com identidade/perfil protegidos; evidências e validação do produto final |
 | `MixerDsp.modulemap` | Integração do módulo DSP no projeto Xcode |
 | `check-installed-routing.swift` | Leitura da topologia real do driver instalado |
 | `test-installed-loopback.c`, `benchmark-installed-loopback.c` | Testes sintéticos do transporte; requisitos e modos estão no guia de desenvolvimento |
@@ -135,6 +138,8 @@ Nenhum segredo, chave privada, relatório pessoal ou backup privado deve ser cop
 
 ## Distribuição e conectores
 
+**5.12.10 instalada e notarizada localmente:** build universal, Developer ID, Hardened Runtime, timestamp, ticket e Gatekeeper conferidos. Passaram 127 Swift, dez testes do relay e sanitizers do driver. Os 171 casos Python foram verificados em execuções complementares: 170 aprovados na suíte completa e módulo 22/22 após corrigir apenas o prazo insuficiente de uma fixture; não houve execução única com os 171 aprovados. O app instalado corresponde ao candidato, e o driver 1.6 instalado permaneceu byte idêntico. As nove preferências e o Dock inteiro ficaram inalterados, com zero itens do Mixer. Roteamento e loopback básico passaram, incluindo dois leitores HAL e zero lacunas de timestamp. A captura nativa confirmou o painel completo; o diagnóstico terminou com zero falhas e zero reparos, sem envio ao suporte. A comparação curta de CPU/RSS foi inconclusiva. Os resultados e limites ficam nas [notas 5.12.10](releases/5.12.10.md). Os resultados históricos abaixo pertencem às versões indicadas.
+
 A **5.12.8** foi publicada e instalada com aparência constante, escala por monitor e proteção dos instaladores. Passaram 121 testes Swift, 79 Python, 10 do relay, sanitizers e os quatro jobs da [CI 38646688474](https://github.com/indyhttps/MixerDeAudio-macOS/actions/runs/38646688474). Dez checks da instalação e 20 do download público passaram, com Ed25519, app/HAL iguais aos ZIPs e nove preferências/Dock preservados. O fonte dos pacotes é `25e08b6f0714ae831c0f8672fd324b4e89600684`; tags e assets da 5.12.7 foram preservados. As ferramentas do suporte tiveram três alertas corrigidos e pnpm audit sem vulnerabilidades conhecidas. Os resultados e limites estão nas [notas 5.12.8](releases/5.12.8.md); os manifestos e ZIPs conservam o fonte de sua criação.
 
 A **5.12.7** tem pacotes validados a partir do fonte `5b631f66ffb987505b07b0d8150f676ed4037521`, reinstalação limpa conferida e assinatura Ed25519 do ZIP público. Nove preferências foram recuperadas de um backup anterior validado; o Dock permaneceu idêntico antes e depois da reinstalação, sem atalho próprio do Mixer. A [CI 38609884214](https://github.com/indyhttps/MixerDeAudio-macOS/actions/runs/38609884214) terminou sem executar os quatro jobs por restrição de execução no GitHub Actions; isso não substitui nem invalida os resultados locais. Os dois pacotes foram publicados e conferidos; o download público sem credenciais e Ed25519 passaram, e as árvores de app/driver instalados coincidem com o ZIP baixado. A auditoria posterior aprovou os oito checks de artefatos/instalação. Na comparação histórica, 8/10: duas chaves do gate diferiam do backup recuperado anteriormente, além da diferença preexistente do Dock. Preferências e Dock completos permaneceram iguais durante a auditoria, sem atribuição de autoria às diferenças. Os registros anteriores abaixo continuam associados à versão indicada.
@@ -157,6 +162,7 @@ A tag, a versão e o commit da entrega devem corresponder aos manifestos e pacot
 |---|---|
 | [README](../README.md) | Instalação, uso, calibração, presets, diagnóstico e desinstalação |
 | [DEVELOPMENT](DEVELOPMENT.md) | Arquitetura, build, testes, publicação, instalação e regras de mudança |
+| [APPLE-DEVELOPER](APPLE-DEVELOPER.md) | Assinatura, notarização, Xcode Cloud, políticas e preparação aplicáveis |
 | [COMPATIBILITY](COMPATIBILITY.md) | Evidências de campo, cenários pendentes e roteiro de verificação |
 | [CHANGELOG](CHANGELOG.md) | Histórico completo do projeto |
 | [IMPROVEMENTS-5.11.0](IMPROVEMENTS-5.11.0.md) | Registro das melhorias daquela versão |
@@ -165,6 +171,8 @@ A tag, a versão e o commit da entrega devem corresponder aos manifestos e pacot
 
 | Release | Assunto |
 |---|---|
+| [5.12.10 — instalada localmente](releases/5.12.10.md) | Diagnóstico sem consulta adicional, privacidade clara e ativação imediata da telemetria; notarizada, publicação pendente |
+| [5.12.9 — local anterior](releases/5.12.9.md) | Instalação/remoção protegidas, menor atividade visual e primeira instalação notarizada |
 | [5.12.8](releases/5.12.8.md) | Aparência constante, painel por monitor e instaladores protegidos |
 | [5.12.7](releases/5.12.7.md) | VU responsivo, preset atual e cartão Microfone |
 | [5.12.6](releases/5.12.6.md) | Confiabilidade do driver, interface e manutenção; entrega publicada |
@@ -179,4 +187,4 @@ A tag, a versão e o commit da entrega devem corresponder aos manifestos e pacot
 | [5.11.0](releases/5.11.0.md) | Melhorias de configuração, diagnóstico e confiabilidade |
 | [5.10.4](releases/5.10.4.md) | Distribuição e verificações da versão anterior |
 
-Notas antigas preservam o contexto da versão em que foram escritas. As verificações atuais ficam nas notas 5.12.8; confirmações humanas anteriores não são apresentadas como novos testes desta versão.
+Notas antigas preservam o contexto da versão em que foram escritas. A instalação local autenticada fica nas notas 5.12.10; a última publicação pública continua na 5.12.8. Confirmações humanas anteriores não são apresentadas como novos testes desta versão.

@@ -1,10 +1,69 @@
 # Compatibilidade e validação de campo
 
-**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas atuais](releases/5.12.8.md)
+**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas locais 5.12.10](releases/5.12.10.md)
 
-Esta matriz registra a **5.12.8/driver 1.6** separadamente das versões anteriores. O painel preserva o acabamento durante a interação e ajusta a escala ao monitor para mostrar tudo sem rolagem. A entrada continua sendo **Mixer de Áudio — Microfone**; DSP, driver, gate, buffers e Dock opcional são preservados. Resultados anteriores não constituem novos testes desta versão.
+Esta matriz separa a validação local da **5.12.10/driver 1.6** das evidências históricas. Esta entrega sucede a publicação 5.12.8. A entrada permanece **Mixer de Áudio — Microfone**; DSP, código C/versão do driver, gate, buffers, presets, painel e Dock opcional foram preservados. Resultados anteriores não constituem novos testes da 5.12.10.
 
-A evidência histórica vem de [REVISAO-CETICA.md no repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/REVISAO-CETICA.md) e do [histórico de versões](CHANGELOG.md). O registro privado exige acesso; a matriz e as notas atuais acompanham ambos os ZIPs. Registre aqui a versão do app/driver, macOS, consumidor, dispositivo e resultado ao executar um cenário novo.
+A evidência histórica vem de [REVISAO-CETICA.md no repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/REVISAO-CETICA.md) e do [histórico de versões](CHANGELOG.md). O registro privado exige acesso; confira as notas e os documentos correspondentes ao pacote usado. Registre aqui a versão do app/driver, macOS, consumidor, dispositivo e resultado ao executar um cenário novo.
+
+## Validação local 5.12.10 — 2026-11-02
+
+A instalação pelo SelfInstaller substituiu o app canônico pela 5.12.10 notarizada, mantendo o
+driver 1.6 instalado byte idêntico. Assinatura em todas as arquiteturas, ticket e Gatekeeper
+passaram na cópia instalada. A comparação de 37 fontes protegidos confirmou a preservação de
+voz, presets, painel e driver; isso não substitui aprovação auditiva ou novas chamadas.
+
+| Cenário | Resultado observado |
+|---|---|
+| Instalação e configuração | Executável igual ao candidato, cópia externa removida; preferências e Dock inteiro idênticos, sem criação de atalhos. |
+| Roteamento | Entrada virtual única e saída de alimentação aprovadas após a instalação. |
+| Loopback básico do driver instalado | **PASS**, cinco etapas, dois leitores HAL e zero lacunas de timestamp; sinal sintético pelo transporte virtual, sem chamada. |
+| Painel instalado | Captura nativa integral de 640 × 1692 px, até o rodapé; preset e ajustes existentes preservados. |
+| Diagnóstico e preferência de telemetria | Diagnóstico nativo com **zero falhas e zero reparos**; novos textos renderizados e comparação correta entre 5.12.10 local e v5.12.8 pública. Nenhum envio ao suporte. Ativação/desativação da telemetria validada em harness isolado, sem envio de teste ao Sentry ou teste nativo do toggle. |
+| CPU e memória | Amostras de 20 s: CPU 4,30% de um núcleo antes e 8,95% / 13,64% depois; RSS aproximadamente 50,5 → 83 MiB. Condições não controladas, com diferença no tempo aberto, entrada física variável e reconstrução do grafo. **Inconclusivo** para melhora/equivalência de consumo; não mede energia. |
+| Limites | Inspeção nativa desta rodada limitada ao painel principal e diagnóstico. Preferências, Sobre, temas, redimensionamento, VoiceOver completo, múltiplos monitores, chamadas reais, aprovação auditiva e Intel/macOS 15 físicos não foram revalidados. |
+
+Evidências privadas: `.build/private/improvements-2026-11-02/`, incluindo
+`installed-verification.json`. O driver empacotado tem assinatura/timestamp novos; seus
+CodeDirectory hashes são iguais aos do driver instalado nas duas arquiteturas. O instalador
+preservou a cópia já confiável, portanto os hashes de arquivo do driver no ZIP e no sistema não
+precisam ser iguais. As [notas 5.12.10](releases/5.12.10.md) reúnem os resultados finais.
+
+## Validação local 5.12.9 — 2026-11-02
+
+App 5.12.9 e driver 1.6 instalados com **Developer ID da mesma equipe**. Notarização aceita pela
+Apple, ticket validado e Gatekeeper **Notarized Developer ID**; hashes iguais ao manifesto privado.
+O roteamento confirmou a entrada virtual única e o escritor somente de saída, sem elegibilidade
+como saída padrão do Mac. A publicação pública permanece na 5.12.8.
+
+| Cenário | Resultado observado |
+|---|---|
+| Loopback básico do driver instalado | **PASS**, saída zero, cinco etapas aprovadas e nenhuma lacuna de timestamp. Ensaio com tons sintéticos pelo transporte virtual, sem chamada. |
+| Dois leitores HAL | **PASS** nos casos executados: frequência e RMS esperados, zero lacunas de timestamp e continuidade ao abrir/fechar o segundo leitor. |
+| Modo opcional `--voice-processing` | **Inconclusivo**: a inicialização Apple VPIO com saída desabilitada falhou com OSStatus `-10875` (`kAudioUnitErr_FailedInitialization`). A execução que incluiu esse modo não passou integralmente; o resultado não comprova falha ou sucesso em FaceTime. |
+| Instalação e configuração | Uma instância, cópia externa removida automaticamente, preferências existentes inalteradas e nenhuma nova chave; a instalação não criou atalho no Dock. |
+| Painel e Guia instalados | Captura real confirmou painel inteiro até o rodapé, sem rolagem; Voz/Microfone com papel AX de botão. Guia legível no início e no fim. |
+| Conferências ainda pendentes | Sobre visual, VoiceOver completo, tema claro, redimensionamento, múltiplos monitores, chamadas reais, aprovação auditiva, CPU/energia e Intel/macOS 15 físicos. |
+
+Logs privados: `.build/private/review-2026-11-02/installed-loopback.log` (inclui a falha VPIO)
+e `installed-loopback-basic.log`, na mesma pasta (rodada básica separada aprovada).
+O transporte HAL testado não comprova a recepção em aplicativos de chamada, a qualidade ouvida
+ou a recuperação de AirPods. A evidência histórica de WhatsApp abaixo permanece inalterada.
+
+## WhatsApp no Mac — 2026-10-18
+
+Ambiente: Mixer **5.12.8**, driver **1.6**, macOS **27.0.1**. O processamento de voz, a fonte física e a instalação do Mixer foram preservados.
+
+| Função / versão do WhatsApp | Resultado observado |
+|---|---|
+| Mensagens de voz, 26.38.74 | A usuária confirmou que a gravação usa a voz alterada pelo Mixer. |
+| Chamada de áudio, 26.38.74 | A usuária confirmou que a outra pessoa ouve a voz original, mesmo com o Mixer como entrada padrão do Mac e “Usar a configuração do sistema” selecionado no WhatsApp. |
+| Seletor de chamadas, 26.38.74 e 26.40.77 | Mostra somente os microfones físicos do iPhone e do MacBook; o Mixer não aparece. A 26.40.77 foi instalada pela App Store e reaberta. Ainda não houve nova chamada nessa versão. |
+| Videochamada | Sem teste real; não declarar compatibilidade com base nas mensagens de voz. |
+
+A entrada dedicada foi descoberta pela HAL, pelo AVFoundation e por uma sessão Catalyst AVAudioSession nos modos padrão, voz e vídeo. Essas consultas não capturam áudio e não comprovam o uso dentro do WhatsApp. Três agregados temporários (entrada do Mixer; entrada com saída física; entrada com microfone físico) também não apareceram no seletor e foram removidos. Alternar a entrada padrão para o microfone físico, voltar ao Mixer e reabrir o WhatsApp não fez o Mixer aparecer. As listas de dispositivos por processo retornaram vazias até para o Mixer ativo; não foram usadas para atribuir uma rota exata à chamada.
+
+**Chamadas no WhatsApp nativo permanecem sem solução comprovada neste ambiente.** O resultado não identifica o filtro interno do WhatsApp nem justifica alterar o DSP, a identidade do microfone ou o transporte virtual do driver. Este registro posterior não modifica os pacotes publicados da 5.12.8.
 
 ## Validação 5.12.8 — 2026-10-14
 
@@ -83,7 +142,7 @@ Não há nova chamada, gravação ou aprovação auditiva atribuída à 5.12.6. 
 | Interface nativa, várias telas e acessibilidade | A 6ª revisão validou geometria AX/cliques da 5.10.3. Na 5.11.0, a usuária reportou cartões vazios apesar de os controles aparecerem na árvore AX. A 5.11.2 foi conferida por captura nativa/AX. | Conferir painel principal e cinco janelas auxiliares na 5.12.6 contra o [UI Kit oficial do macOS 27](https://developer.apple.com/design/resources/). Verificar nome da fonte e estado sem repetição, instruções da entrada única, captura nativa, legibilidade, Dock conforme a escolha da usuária, telas diferentes, rolagem, redimensionamento, primeiro clique, foco, VoiceOver e Reduzir Movimento/Transparência. AX completo sozinho não aprova a renderização. |
 | Configuração portátil e presets | A 8ª revisão exportou preferências para o pacote privado; importação/exportação JSON, edição e undo são novos. | Exportar configuração com presets/perfis de microfone, alterar, importar e comparar. Testar cancelamento, formato inválido e versão futura sem mudanças parciais. Não transferir permissões TCC/login por arquivo. |
 | Estimativa e medição de atraso | O histórico distingue atraso algorítmico do WSOLA, buffers e Bluetooth. A medição por correlação da 5.11.0 é nova. | Comparar estimativa/medição com fala suficiente, silêncio, ruído e mudança de preset. Silêncio/correlação insuficiente deve resultar em inconclusivo. Confirmar ausência de arquivos de áudio persistentes. |
-| Diagnóstico local e envio separado | A 4ª revisão validou o fluxo antigo acoplado à entrega no canal. A 5.11.0 separa geração e envio. | Gerar e ler relatório sem rede/envio; revisar anonimização e reparos. QA automatizada deve usar transporte falso e não postar relatório real. Testar envio somente sob uma ação humana específica. |
+| Diagnóstico local e envio separado | A 4ª revisão validou o fluxo antigo acoplado à entrega no canal. A 5.11.0 separa geração e envio. | Gerar e ler relatório sem envio; revisar filtros de privacidade, dados técnicos e reparos. Na 5.12.10, a geração reutiliza a consulta de atualização já existente em memória, sem outra requisição ao GitHub. QA automatizada deve usar transporte falso e não postar relatório real. Testar envio somente sob uma ação humana específica. |
 | Cancelamento e falha na desinstalação | A 12ª revisão reproduziu dois defeitos da 5.12.3 com operações simuladas: limpeza de estado após autorização cancelada em **Remover só o app**, e limpeza de login/agregado/LaunchServices antes da senha no desinstalador externo. | Na 5.12.4, conferir cancelamento, falha e sucesso com bundles falsos e ferramentas simuladas. O cancelamento preserva todas as cópias e o estado. No externo, login/agregado são executados como usuário após a autorização e revalidação, antes da remoção dos arquivos; uma falha posterior pode alterá-los e deve informar esse limite. A limpeza restante depende da ausência dos bundles. Resultados próprios ficam nas notas 5.12.4; não executar desinstalação real em QA automatizada. |
 | Desafio de suporte durante esperas no banco | Na preparação da 5.12.4, sete testes do relay passaram, incluindo duas novas regressões: replay aguardando o consumo do identificador enquanto sua expiração permite a limpeza, e expiração durante a checagem de quotas. Banco e transporte são simulados; nenhum relatório real é enviado. A versão 3 foi publicada separadamente pelo Sites no endpoint existente. | Preservar os resultados dos testes e a publicação separada registrada nas notas 5.12.4. Envio real continua dependendo de uma ação humana específica; nenhuma postagem ao suporte foi feita na validação/publicação. |
 | Assinatura Developer ID/notarização e Gatekeeper | A 8ª revisão verificou assinatura ad-hoc e Ed25519 dos artefatos 5.10.4. | Identidade/credencial Apple e pacote final precisam de validação específica. Perfis no projeto não comprovam notarização. Testar Gatekeeper no artefato distribuído com seu perfil real. |
