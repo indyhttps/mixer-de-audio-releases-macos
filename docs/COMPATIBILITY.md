@@ -1,8 +1,8 @@
 # Compatibilidade e validação de campo
 
-**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas 5.12.11](releases/5.12.11.md)
+**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas 5.12.12](releases/5.12.12.md)
 
-Esta matriz separa a validação local das evidências históricas. A **5.12.11/driver 1.6** muda somente quando o microfone real fica ligado; seus resultados ficam na próxima seção. A entrada permanece **Mixer de Áudio — Microfone**; DSP, código C/versão do driver, gate, buffers, presets, painel e Dock opcional foram preservados. Resultados anteriores não constituem novos testes da 5.12.11.
+Esta matriz separa a validação local das evidências históricas. A **5.12.12/driver 1.6** muda o ícone, a atualização pelo app e os dados enviados ao Sentry. A entrada permanece **Mixer de Áudio — Microfone**; captura, DSP, código C/versão do driver, gate, buffers, presets, painel e Dock opcional são os da 5.12.11, cujos resultados ficam na próxima seção. Resultados anteriores não constituem novos testes da 5.12.12.
 
 A evidência histórica vem de [REVISAO-CETICA.md no repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/REVISAO-CETICA.md) e do [histórico de versões](CHANGELOG.md). O registro privado exige acesso; confira as notas e os documentos correspondentes ao pacote usado. Registre aqui a versão do app/driver, macOS, consumidor, dispositivo e resultado ao executar um cenário novo.
 

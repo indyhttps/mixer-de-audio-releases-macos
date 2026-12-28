@@ -1,18 +1,18 @@
 # Apple Developer no Mixer de Áudio
 
-**Referência conferida em 2026-11-02; estado da 5.12.11 em 2026-12-28.** A última versão notarizada é a 5.12.10.
+**Referência conferida em 2026-11-02; estado da 5.12.12 em 2026-12-28.** A última versão notarizada é a 5.12.10.
 Este documento registra decisões e evidências,
 sem prometer ausência de vulnerabilidades. Revalidar requisitos antes de cada distribuição relevante.
 
-## Estado atual — 5.12.11
+## Estado atual — 5.12.12
 
 - Pacote universal assinado com Developer ID da mesma equipe, Hardened Runtime e timestamp.
 - **Não foi enviado à Apple para notarização.** Está publicado nos repositórios público e privado.
   O Gatekeeper responde `Unnotarized Developer ID`: um ZIP baixado pelo navegador é bloqueado na
   primeira abertura, e o [manual](../README.md#instalar) mostra como abrir.
-- O atualizador do próprio app não exige notarização, mas recusa qualquer pacote nas versões assinadas
-  com Developer ID, da 5.12.9 à 5.12.11: a regra da equipe chega ao `codesign -R` sem o sinal `=`, e ele
-  a procura como arquivo. Falta corrigir; até lá, a troca de versão é feita pelo ZIP.
+- O atualizador do próprio app não exige notarização, mas confere se o pacote é da mesma equipe. Da 5.12.9
+  à 5.12.11 ele recusava qualquer pacote, porque a regra chegava ao `codesign -R` sem o sinal `=`. Corrigido
+  na 5.12.12; quem usa uma dessas versões faz a troca pelo ZIP uma última vez.
 - Uma distribuição notarizada desta linha exige um número de versão novo: o publicador recusa
   trocar os arquivos de uma release já publicada.
 

@@ -1,8 +1,8 @@
 # Mapa do projeto
 
-**Versão deste manual:** 5.12.11 · **Última publicação pública:** 5.12.11 · **Driver:** 1.6 · **Mínimo:** macOS 15
+**Versão deste manual:** 5.12.12 · **Última publicação pública:** 5.12.12 · **Driver:** 1.6 · **Mínimo:** macOS 15
 
-Este mapa reúne os caminhos para usar, desenvolver, verificar e distribuir o Mixer de Áudio. A **5.12.11** liga o microfone real somente durante o uso e mostra **Em espera** no restante do tempo, preservando o processamento de voz, os presets, o driver 1.6 e o visual aprovado. Suas [notas](releases/5.12.11.md) reúnem as evidências e o QA restante. Os downloads para todos ficam nas [releases oficiais](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases), com a 5.12.11 como a mais recente; versões anteriores conservam seus artefatos e evidências próprios.
+Este mapa reúne os caminhos para usar, desenvolver, verificar e distribuir o Mixer de Áudio. A **5.12.12** traz o ícone novo, corrige a atualização pelo próprio app e retira o endereço IP e a cidade do registro de erros. O processamento de voz, os presets, o driver 1.6 e o visual aprovado foram preservados, e o microfone continua ligado somente durante o uso, como na 5.12.11. Suas [notas](releases/5.12.12.md) reúnem as evidências e o QA restante. Os downloads para todos ficam nas [releases oficiais](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases), com a 5.12.12 como a mais recente; versões anteriores conservam seus artefatos e evidências próprios.
 
 ## Por onde começar
 
@@ -19,10 +19,11 @@ Este mapa reúne os caminhos para usar, desenvolver, verificar e distribuir o Mi
 | Entender o código e compilar | [Guia de desenvolvimento](DEVELOPMENT.md) |
 | Preparar assinatura Apple, notarização e Xcode Cloud | [Apple Developer no Mixer](APPLE-DEVELOPER.md) |
 | Conferir cenários testados e pendentes | [Compatibilidade](COMPATIBILITY.md) |
-| Conferir a versão atual | [Notas 5.12.11](releases/5.12.11.md) |
-| Baixar a versão atual | [Release 5.12.11](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11) |
-| Baixar o pacote com o código-fonte, com acesso ao repositório privado | [Release privada 5.12.11](https://github.com/indyhttps/MixerDeAudio-macOS/releases/tag/v5.12.11) |
-| Consultar a publicação anterior, última notarizada | [Notas 5.12.10](releases/5.12.10.md) |
+| Conferir a versão atual | [Notas 5.12.12](releases/5.12.12.md) |
+| Baixar a versão atual | [Release 5.12.12](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.12) |
+| Baixar o pacote com o código-fonte, com acesso ao repositório privado | [Release privada 5.12.12](https://github.com/indyhttps/MixerDeAudio-macOS/releases/tag/v5.12.12) |
+| Consultar a publicação anterior | [Notas 5.12.11](releases/5.12.11.md) |
+| Consultar a última versão notarizada | [Notas 5.12.10](releases/5.12.10.md) |
 | Consultar decisões e versões anteriores | [Histórico](CHANGELOG.md) |
 
 ## Pastas e arquivos principais
@@ -40,7 +41,7 @@ Os caminhos de fonte e ferramentas abaixo pertencem ao [repositório privado](ht
 | `Services/SupportRelay/` | Serviço separado que encaminha o relatório de suporte revisado |
 | `Tests/` | Regressões Swift, harnesses do driver e testes da distribuição |
 | `tools/` | Versão, compilação, assinatura, manifestos e instrumentos de diagnóstico |
-| `Resources/` | Ícone original PNG e ícone ICNS usado no aplicativo |
+| `Resources/` | Desenho do ícone (`AppIcon.icon`) e os arquivos gerados dele: catálogo `Assets.car`, ICNS e PNG |
 | `docs/` | Este mapa, desenvolvimento, compatibilidade, histórico e notas de cada release |
 | `.github/workflows/testes.yml` | CI de regressões, projeto Xcode, distribuição universal e fallback de toolchain |
 | `Package.swift` | Alvos SwiftPM do app, MixerCore, DSP e testes |
@@ -106,13 +107,14 @@ Execute os comandos a partir da raiz do código-fonte. O [guia de desenvolviment
 | Compilar app e driver universais | `./build.sh` |
 | Preparar e validar os dois ZIPs | `./release.sh` |
 | Conferir o plano de publicação, após preparar pacotes válidos | `./publicar.sh docs/releases/<versão>.md --dry-run` |
-| Publicar uma versão nos dois repositórios, somente após notarização, validação e autorização | `./publicar.sh docs/releases/<versão>.md` |
+| Publicar uma versão nos dois repositórios, somente após validação e autorização; notarização só a pedido da usuária | `./publicar.sh docs/releases/<versão>.md` |
 | Remover a própria instalação | `Desinstalar Mixer de Áudio.command` ou a opção Desinstalar no app |
 
 | Ferramentas em `tools/` | Responsabilidade |
 |---|---|
 | `toolchain.sh` | Seleção do compilador, backend SwiftPM e caminhos de caches |
 | `build-driver.sh` | Build universal do driver a partir do C |
+| `build-icon.sh` | Gera de novo o ícone depois de editar `Resources/AppIcon.icon`; precisa do Xcode |
 | `check-bundle.py` | Estrutura, identidade, arquitetura, mínimo macOS e selos do bundle |
 | `release_manifest.py`, `publish_release.py` | Vínculo de fonte/commit/binários/ZIPs e publicação retomável |
 | `sign-release.swift` | Assinatura Ed25519 do ZIP público |
@@ -141,7 +143,7 @@ Nenhum segredo, chave privada, relatório pessoal ou backup privado deve ser cop
 
 ## Distribuição e conectores
 
-A **5.12.11** está publicada para todos no [repositório público](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11) e, com o código-fonte, no [repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/releases/tag/v5.12.11). O app e o driver são os mesmos nos dois pacotes, com assinatura Developer ID e **sem notarização da Apple**. O pacote público leva os manuais atualizados para a publicação; o privado conserva os da preparação. Os resultados da instalação e dos testes ficam nas [notas 5.12.11](releases/5.12.11.md).
+A **5.12.12** está publicada para todos no [repositório público](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.12) e, com o código-fonte, no [repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/releases/tag/v5.12.12). O app e o driver são os mesmos nos dois pacotes, com assinatura Developer ID e **sem notarização da Apple**. As verificações ficam nas [notas 5.12.12](releases/5.12.12.md). A [5.12.11](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11), publicada no mesmo dia, continua disponível com seus próprios arquivos e [notas](releases/5.12.11.md).
 
 **5.12.10, última versão notarizada:** build universal, Developer ID, Hardened Runtime, timestamp, ticket e Gatekeeper conferidos. Passaram 127 Swift, dez testes do relay e sanitizers do driver. Os 171 casos Python foram verificados em execuções complementares: 170 aprovados na suíte completa e módulo 22/22 após corrigir apenas o prazo insuficiente de uma fixture; não houve execução única com os 171 aprovados. O app instalado corresponde ao candidato, e o driver 1.6 instalado permaneceu byte idêntico. As nove preferências e o Dock inteiro ficaram inalterados, com zero itens do Mixer. Roteamento e loopback básico passaram, incluindo dois leitores HAL e zero lacunas de timestamp. A captura nativa confirmou o painel completo; o diagnóstico terminou com zero falhas e zero reparos, sem envio ao suporte. A comparação curta de CPU/RSS foi inconclusiva. Os resultados e limites ficam nas [notas 5.12.10](releases/5.12.10.md). Os resultados históricos abaixo pertencem às versões indicadas.
 
@@ -151,11 +153,11 @@ A **5.12.7** tem pacotes validados a partir do fonte `5b631f66ffb987505b07b0d815
 
 | Destino | O que fica nele |
 |---|---|
-| [GitHub privado](https://github.com/indyhttps/MixerDeAudio-macOS) | Fonte, documentação técnica, testes, commit/tag e ZIP completo `Mixer-de-Audio-v5.12.11.zip` |
+| [GitHub privado](https://github.com/indyhttps/MixerDeAudio-macOS) | Fonte, documentação técnica, testes, commit/tag e ZIP completo `Mixer-de-Audio-v5.12.12.zip` |
 | [GitHub público](https://github.com/indyhttps/mixer-de-audio-releases-macos) | README de downloads, manuais e releases de `mixer-de-audio-macos.zip` com assinatura `.sig` |
 | Sites | Relay versão 4. **Fora do ar em 28/12/2026:** o endereço usado pelo app responde HTTP 404 (`Site not found`), e o envio de relatórios ao suporte fica indisponível. Última conferência com HTTP 200 e `ready: true`: 14/10/2026 |
-| [Notion](https://app.notion.com/p/39fb69db4e188113a17ce909f6718720) | Registro do projeto, com histórico e demais projetos preservados; 5.12.11 com estado, evidências e limites da entrega |
-| Sentry | Releases 5.12.10 e 5.12.11 registradas e relidas, cada uma com o commit, a data e o link da sua publicação. A credencial do projeto só grava releases; os erros são lidos pelo conector do Sentry |
+| [Notion](https://app.notion.com/p/39fb69db4e188113a17ce909f6718720) | Registro do projeto, com histórico e demais projetos preservados; 5.12.12 com estado, evidências e limites da entrega |
+| Sentry | Uma release por versão publicada, com o commit, a data e o link. A credencial do projeto só grava releases; os erros são lidos pelo conector do Sentry. Da 5.12.12 em diante, os eventos ficam sem o endereço IP e sem a cidade |
 
 A entrega 5.12.6 tem 113 testes Swift, 60 testes Python e 10 testes do relay aprovados, além dos harnesses do driver e benchmark arm64. O build universal e a instalação via SelfInstaller do desenho final foram confirmados. O painel de 795 pt apareceu inteiro, com Entrada e gate no mesmo slider, seletor integrado, tiles centralizados e rodapé de ícones com ajuda/AX. O teste do gate 6 → 7 refletiu −36 → −35 dB e terminou restaurado em +6; os nove ajustes e o Dock foram preservados. A entrada estava em silêncio (−90 dB), sem comprovar movimento do medidor com voz ou uso real do VoiceOver. O diagnóstico anterior registrou zero falhas e zero reparos. Os dois pacotes foram publicados, com downloads e `releases/latest` conferidos. O ZIP público e sua assinatura foram baixados sem credenciais; hashes, bytes e Ed25519 passaram. O app e o driver instalados coincidem com o ZIP público baixado e com o ZIP privado validado. Os quatro jobs da [CI 38599070069](https://github.com/indyhttps/MixerDeAudio-macOS/actions/runs/38599070069) passaram no fonte `9fa15f75e2ca3d293d2e8edfdddcb835256dbfc1`. ZIPs, manifestos e tag do fonte conservam esse commit; a tag pública conserva `d904eba6a386f5347cb159d61f52609ac6edefc9`, e o registro editorial final fica em `main`. O relay Sites v4 foi publicado de forma independente.
 
@@ -176,7 +178,8 @@ A tag, a versão e o commit da entrega devem corresponder aos manifestos e pacot
 
 | Release | Assunto |
 |---|---|
-| [5.12.11 — atual](releases/5.12.11.md) | Microfone ligado somente durante o uso; painel **Em espera** |
+| [5.12.12 — atual](releases/5.12.12.md) | Ícone novo, atualização pelo app corrigida e registro de erros sem IP e cidade |
+| [5.12.11](releases/5.12.11.md) | Microfone ligado somente durante o uso; painel **Em espera** |
 | [5.12.10 — última notarizada](releases/5.12.10.md) | Diagnóstico sem consulta adicional, privacidade clara e ativação imediata da telemetria; notarizada |
 | [5.12.9 — local anterior](releases/5.12.9.md) | Instalação/remoção protegidas, menor atividade visual e primeira instalação notarizada |
 | [5.12.8](releases/5.12.8.md) | Aparência constante, painel por monitor e instaladores protegidos |
@@ -193,4 +196,4 @@ A tag, a versão e o commit da entrega devem corresponder aos manifestos e pacot
 | [5.11.0](releases/5.11.0.md) | Melhorias de configuração, diagnóstico e confiabilidade |
 | [5.10.4](releases/5.10.4.md) | Distribuição e verificações da versão anterior |
 
-Notas antigas preservam o contexto da versão em que foram escritas. O estado da instalação e da publicação atuais fica nas notas 5.12.11. Confirmações humanas anteriores não são apresentadas como novos testes desta versão.
+Notas antigas preservam o contexto da versão em que foram escritas. O estado da instalação e da publicação atuais fica nas notas 5.12.12. Confirmações humanas anteriores não são apresentadas como novos testes desta versão.

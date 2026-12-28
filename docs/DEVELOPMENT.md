@@ -1,10 +1,12 @@
 # Desenvolvimento do Mixer de Áudio
 
-**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas atuais](releases/5.12.11.md)
+**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas atuais](releases/5.12.12.md)
 
-Este guia descreve a arquitetura e o fluxo de trabalho do código **5.12.11**. Versões anteriores conservam seus resultados e snapshots próprios. Os comandos abaixo são procedimentos; resultados de uma execução, aprovação auditiva e publicação devem ser registrados separadamente nas notas da release e em [REVISAO-CETICA.md](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/REVISAO-CETICA.md). As regras de [AGENTS.md](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/AGENTS.md) continuam obrigatórias. Esses dois registros pertencem ao repositório privado e exigem acesso; os manuais de uso e as notas da preparação acompanham ambos os ZIPs, enquanto os resultados posteriores ficam no registro editorial.
+Este guia descreve a arquitetura e o fluxo de trabalho do código **5.12.12**. Versões anteriores conservam seus resultados e snapshots próprios. Os comandos abaixo são procedimentos; resultados de uma execução, aprovação auditiva e publicação devem ser registrados separadamente nas notas da release e em [REVISAO-CETICA.md](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/REVISAO-CETICA.md). As regras de [AGENTS.md](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/AGENTS.md) continuam obrigatórias. Esses dois registros pertencem ao repositório privado e exigem acesso; os manuais de uso e as notas da preparação acompanham ambos os ZIPs, enquanto os resultados posteriores ficam no registro editorial.
 
-Na 5.12.11, os engines e a captura só existem enquanto alguém usa o microfone; no restante do tempo o grafo fica **em espera**, com o microfone real solto. A regra e os sinais estão em [Componentes e caminho do áudio](#componentes-e-caminho-do-áudio). DSP, gate, buffers, presets e driver não mudaram. `Tests/Release/test_microphone_standby.py` compila o `AudioGraph` e o `AudioDeviceMonitor` reais sobre um CoreAudio simulado e percorre ligar, desligar, dormir, trocar de fonte, falhar e recuperar.
+A 5.12.12 troca o ícone, corrige a conferência da equipe em `AutoUpdater.verifyCodeSignature` e envia um endereço neutro em cada evento da telemetria. `codesign -R` espera um nome de arquivo: passe a regra sempre por `UpdateCodeRequirement.codesignOption`, que acrescenta o `=`. O teste `updaterCodeRequirementIsReadByCodesign` executa o `codesign` real.
+
+Desde a 5.12.11, os engines e a captura só existem enquanto alguém usa o microfone; no restante do tempo o grafo fica **em espera**, com o microfone real solto. A regra e os sinais estão em [Componentes e caminho do áudio](#componentes-e-caminho-do-áudio). DSP, gate, buffers, presets e driver não mudaram. `Tests/Release/test_microphone_standby.py` compila o `AudioGraph` e o `AudioDeviceMonitor` reais sobre um CoreAudio simulado e percorre ligar, desligar, dormir, trocar de fonte, falhar e recuperar.
 
 A 5.12.10 incorpora as proteções de instalação/remoção e o controle da atividade visual da 5.12.9. O diagnóstico reutiliza o resultado da última consulta de atualização em memória; não acrescenta polling ou uma requisição ao gerar relatório. A ativação da preferência de telemetria inicializa imediatamente o envio permitido, de forma idempotente, e a desativação bloqueia novos envios. DSP, presets, driver e composição do painel permanecem preservados. O [guia Apple Developer](APPLE-DEVELOPER.md) descreve o perfil de distribuição direta com Developer ID e notarização.
 
@@ -72,7 +74,7 @@ O BlackHole pertence às versões antigas. Não é dependência do pipeline atua
 | `Services/SupportRelay/` | Serviço separado de encaminhamento do relatório de suporte |
 | `Tests/` | Regressões Swift, driver com sanitizers e contratos da distribuição |
 | `tools/` | Build do driver, versão, assinatura, manifestos e publicação |
-| `Resources/` | PNG original e ICNS do aplicativo |
+| `Resources/` | Desenho do ícone (`AppIcon.icon`) e os arquivos gerados dele: `Assets.car`, ICNS e PNG |
 | `docs/` | Mapa, arquitetura, compatibilidade, histórico e notas de releases |
 | `VERSION`, `Info.plist`, `Version.xcconfig` | Versão autoritativa e metadados sincronizados |
 | `Package.swift`, `project.yml` | Build SwiftPM e projeto opcional XcodeGen |
@@ -97,6 +99,8 @@ python3 -m unittest discover -s Tests/Release -p 'test_*.py'
 ```
 
 `build.sh` prepara um bundle universal em `.build/distribution/Mixer de Áudio.app` e recompila o driver do fonte antes de embuti-lo. A versão vem de `VERSION`; execute `python3 tools/version.py sync` após alterá-la e `python3 tools/version.py check` para conferir `Info.plist` e `Version.xcconfig`. `MIXER_APP_OUTPUT_DIR` indica outro destino completo, terminado em `Mixer de Áudio.app`. `MIXER_SCRATCH_PATH` separa produtos SwiftPM de um experimento. Um `DEVELOPER_DIR` explícito prevalece sobre a escolha automática do CLT.
+
+Para mudar o ícone, edite `Resources/AppIcon.icon` no Icon Composer e rode `bash tools/build-icon.sh`, que precisa do Xcode 26 ou mais novo. O CLT não tem o compilador de ícones; por isso `Assets.car`, `AppIcon.icns` e o PNG ficam versionados, e `build.sh` apenas os copia. `check-bundle.py` recusa um app com ícone diferente do projeto.
 
 O `MixerCore` compila em modo Swift 6. O executável mantém Swift 5 com `strict-concurrency=complete` durante a migração; os contratos do caminho de tempo real precisam ser preservados. Para gerar o projeto opcional de assinatura no Xcode, rode `python3 tools/version.py sync` e depois `xcodegen generate`; a configuração contém os módulos DSP/Core e a etapa do driver.
 

@@ -1,10 +1,17 @@
 # Histórico do Mixer de Áudio
 
-**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas 5.12.11](releases/5.12.11.md) · [Releases oficiais](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases)
+**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas 5.12.12](releases/5.12.12.md) · [Releases oficiais](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases)
 
 Este arquivo preserva integralmente as entradas de versão que estavam no README. Elas descrevem o comportamento e as verificações de cada época; os procedimentos atuais ficam no [manual](../README.md) e no [guia de desenvolvimento](DEVELOPMENT.md).
 
 ---
+
+## Versão 5.12.12 — ícone novo, atualização pelo app e privacidade — 2026-12-28
+
+- **Ícone:** alto-falante branco com duas ondas sobre vidro escuro, em camadas Liquid Glass. Acompanha as aparências padrão, escura, transparente e tonalizada do macOS 26 ou mais novo; o macOS 15 usa imagens prontas do mesmo desenho. O símbolo da barra de menus e o painel não mudaram.
+- **Atualizar para…** volta a concluir a instalação. A regra da equipe chegava ao `codesign -R` sem o sinal `=`, e o app recusava qualquer pacote nas versões assinadas com Developer ID. Quem usa a 5.12.10 ou a 5.12.11 precisa do ZIP mais uma vez.
+- **Privacidade:** cada evento da telemetria leva um endereço neutro, e o registro no Sentry fica sem o IP e sem a cidade. Preferências e o manual explicam a mudança, que vale da 5.12.12 em diante.
+- DSP, gate, buffers, presets, calibrações, captura, driver 1.6 e composição do painel preservados. Verificações e limites nas [notas 5.12.12](releases/5.12.12.md).
 
 ## Versão 5.12.11 — microfone ligado somente durante o uso — 2026-12-28
 

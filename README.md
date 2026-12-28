@@ -10,22 +10,22 @@ Com controles de altura e timbre, você pode experimentar combinações, ouvir o
 
 Para começar, instale o app, escolha seu microfone físico no Mixer e selecione **Mixer de Áudio — Microfone** no aplicativo de chamada ou gravação. Mantenha seus fones como saída de som. As instruções abaixo explicam cada etapa; a [matriz de compatibilidade](docs/COMPATIBILITY.md) registra os cenários já observados e os que ainda precisam de teste.
 
-**Versão 5.12.11.** Seu microfone passa a ser ligado somente durante o uso: quando um aplicativo usa **Mixer de Áudio — Microfone**, com **Ouvir minha voz** ativo ou durante um teste pedido no painel. Fora disso, o painel mostra **Em espera** e o microfone não aparece no indicador do macOS. O motor de voz, os presets, o driver e a composição do painel foram preservados. Veja [Quando o microfone fica ligado](#quando-o-microfone-fica-ligado) e as [notas 5.12.11](docs/releases/5.12.11.md), com as verificações e os limites.
+**Versão 5.12.12.** O aplicativo ganhou um ícone novo, com alto-falante branco sobre vidro escuro, que acompanha a aparência de ícones do macOS. A opção **Atualizar para…** volta a funcionar a partir desta versão, e o registro de erros no Sentry deixa de guardar o endereço IP e a cidade. O motor de voz, os presets, o driver e a composição do painel foram preservados, e o microfone continua ligado somente durante o uso: veja [Quando o microfone fica ligado](#quando-o-microfone-fica-ligado). As [notas 5.12.12](docs/releases/5.12.12.md) reúnem as verificações e os limites.
 
-O instalador gratuito está na [release 5.12.11](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11); o pacote completo com fontes pertence somente ao [repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/releases). A distribuição conserva o driver **1.6**. O [histórico de versões](docs/CHANGELOG.md) registra as entregas anteriores, cujos artefatos permanecem preservados.
+O instalador gratuito está na [release 5.12.12](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.12); o pacote completo com fontes pertence somente ao [repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/releases). A distribuição conserva o driver **1.6**. O [histórico de versões](docs/CHANGELOG.md) registra as entregas anteriores, cujos artefatos permanecem preservados.
 
 ## Instalar
 
 Requisitos: macOS 15 ou mais novo. A distribuição é preparada para Apple Silicon e Intel.
 
-**Se você já usa o Mixer**, instale a versão nova pelo ZIP, com os mesmos passos; seus ajustes são preservados. Na 5.12.10 e na 5.12.11, a opção **Atualizar para…** do menu da barra não conclui a instalação, por uma falha na conferência da assinatura. A voz não é afetada.
+**Se você já usa o Mixer**, seus ajustes são preservados. Na 5.12.10 e na 5.12.11, a opção **Atualizar para…** do menu da barra não conclui a instalação, por uma falha na conferência da assinatura: instale pelo ZIP mais uma vez, com os passos abaixo. A partir da 5.12.12, a atualização pelo menu volta a funcionar.
 
-1. Baixe `mixer-de-audio-macos.zip` na [release 5.12.11](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11) e extraia o ZIP.
+1. Baixe `mixer-de-audio-macos.zip` na [release 5.12.12](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.12) e extraia o ZIP.
 2. Se o Mixer estiver aberto, use **Sair**. Abra **Mixer de Áudio.app** na pasta extraída e siga a instalação em **Aplicativos**; o macOS pode pedir sua senha de administrador.
 3. Quando o Mixer solicitar, autorize a instalação do dispositivo virtual. Faça isso fora de uma chamada e reabra os aplicativos de áudio depois.
 4. Autorize o acesso ao microfone quando o macOS pedir. Abra o painel pela barra de menus para escolher seu microfone e ajustar a voz.
 
-**Se o macOS bloquear a abertura:** a 5.12.11 tem assinatura Developer ID, mas não passou pela notarização da Apple. Por isso, uma cópia baixada pelo navegador não abre na primeira tentativa. Confira se o ZIP veio da release oficial. Depois, abra **Ajustes do Sistema → Privacidade e Segurança**, role até **Segurança** e clique em **Abrir Mesmo Assim**, como explica a [Apple](https://support.apple.com/pt-br/102445). A última versão notarizada é a [5.12.10](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.10), que mantém o microfone ligado enquanto a **Voz** estiver ativa.
+**Se o macOS bloquear a abertura:** a 5.12.12 tem assinatura Developer ID, mas não passou pela notarização da Apple. Por isso, uma cópia baixada pelo navegador não abre na primeira tentativa. Confira se o ZIP veio da release oficial. Depois, abra **Ajustes do Sistema → Privacidade e Segurança**, role até **Segurança** e clique em **Abrir Mesmo Assim**, como explica a [Apple](https://support.apple.com/pt-br/102445). A última versão notarizada é a [5.12.10](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.10), que mantém o microfone ligado enquanto a **Voz** estiver ativa.
 
 O instalador copia ou atualiza o app em **Aplicativos** e remove a cópia temporária após validar o destino. Uma instalação cancelada ou falha conserva essa cópia para nova tentativa. Depois, abra o Mixer em **Aplicativos**, pela barra de menus ou por um atalho que você tenha escolhido fixar no Dock.
 
@@ -112,7 +112,7 @@ Em **Presets de voz**, salve a voz atual, renomeie, duplique ou atualize um pres
 
 Gerar o diagnóstico aproveita a última consulta de atualização guardada em memória, sem iniciar outra requisição ao GitHub. O relatório mostra a hora dessa consulta e informa se ainda não há uma resposta disponível. Gerar e ler o relatório não o envia ao suporte.
 
-Atualizações e telemetria podem ser controladas em **Preferências**. A telemetria envia dados técnicos de erros e saúde ao Sentry, sem gravações de voz; ativar a opção vale imediatamente, e desligar bloqueia novos envios. O identificador aleatório do relatório permite relacionar relatórios da mesma instalação, por isso revise o conteúdo antes de compartilhar. Uma atualização que troca o aplicativo precisa reiniciá-lo; faça isso fora da chamada.
+Atualizações e telemetria podem ser controladas em **Preferências**. A telemetria envia dados técnicos de erros e saúde ao Sentry, sem gravações de voz; ativar a opção vale imediatamente, e desligar bloqueia novos envios. Desde a 5.12.12, o registro do erro não guarda seu endereço IP nem sua cidade; as versões anteriores guardavam os dois. O identificador aleatório do relatório permite relacionar relatórios da mesma instalação, por isso revise o conteúdo antes de compartilhar. Uma atualização que troca o aplicativo precisa reiniciá-lo; faça isso fora da chamada.
 
 ## Desinstalar
 
@@ -131,8 +131,8 @@ Os pacotes públicos completos também incluem **Desinstalar Mixer de Áudio.com
 | Assinatura Apple, notarização e Xcode Cloud | [Apple Developer no Mixer](docs/APPLE-DEVELOPER.md) |
 | Os cenários conferidos e as pendências de campo | [Compatibilidade](docs/COMPATIBILITY.md) |
 | O histórico completo de versões | [Changelog](docs/CHANGELOG.md) |
-| A versão atual | [Notas 5.12.11 — microfone ligado somente durante o uso](docs/releases/5.12.11.md) |
-| A publicação anterior, última notarizada | [Notas 5.12.10 — diagnóstico local e privacidade clara](docs/releases/5.12.10.md) |
+| A versão atual | [Notas 5.12.12 — ícone novo, atualização pelo app e privacidade](docs/releases/5.12.12.md) |
+| A última versão notarizada | [Notas 5.12.10 — diagnóstico local e privacidade clara](docs/releases/5.12.10.md) |
 | As melhorias da 5.11.0 | [Registro das melhorias](docs/IMPROVEMENTS-5.11.0.md) |
 | As regras e os resultados de revisão | [AGENTS — privado](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/AGENTS.md) · [REVISAO-CETICA — privado](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/REVISAO-CETICA.md) |
 
@@ -140,6 +140,7 @@ Os pacotes públicos completos também incluem **Desinstalar Mixer de Áudio.com
 
 | Versão | Assunto |
 |---|---|
+| [5.12.11](docs/releases/5.12.11.md) | Microfone ligado somente durante o uso |
 | [5.12.9](docs/releases/5.12.9.md) | Instalação protegida e menor trabalho visual |
 | [5.12.8](docs/releases/5.12.8.md) | Aparência constante e painel por monitor |
 | [5.12.7](docs/releases/5.12.7.md) | VU responsivo e preset atual |
