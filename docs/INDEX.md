@@ -1,8 +1,8 @@
 # Mapa do projeto
 
-**Versão deste manual:** 5.12.10 · **Distribuição:** Developer ID e notarização · **Driver:** 1.6 · **Mínimo:** macOS 15
+**Versão deste manual:** 5.12.11 · **Última publicação pública:** 5.12.11 · **Driver:** 1.6 · **Mínimo:** macOS 15
 
-Este mapa reúne os caminhos para usar, desenvolver, verificar e distribuir o Mixer de Áudio. A **5.12.10** elimina a consulta adicional de atualização ao gerar diagnósticos, esclarece os dados técnicos enviados e aplica imediatamente a preferência de telemetria, preservando o processamento de voz, os presets, o driver 1.6 e o visual aprovado. Foi instalada e notarizada localmente, com Developer ID, Hardened Runtime, timestamp e Gatekeeper conferidos. Suas [notas](releases/5.12.10.md) reúnem as evidências e o QA restante. Os downloads ficam nas [releases oficiais](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases); versões anteriores conservam seus artefatos e evidências próprios.
+Este mapa reúne os caminhos para usar, desenvolver, verificar e distribuir o Mixer de Áudio. A **5.12.11** liga o microfone real somente durante o uso e mostra **Em espera** no restante do tempo, preservando o processamento de voz, os presets, o driver 1.6 e o visual aprovado. Suas [notas](releases/5.12.11.md) reúnem as evidências e o QA restante. Os downloads para todos ficam nas [releases oficiais](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases), com a 5.12.11 como a mais recente; versões anteriores conservam seus artefatos e evidências próprios.
 
 ## Por onde começar
 
@@ -12,15 +12,17 @@ Este mapa reúne os caminhos para usar, desenvolver, verificar e distribuir o Mi
 | Conhecer o propósito e a apresentação do app | [Sua voz, do seu jeito](APRESENTACAO.md) |
 | Configurar microfone e chamada | [Configurar a chamada](../README.md#configurar-a-chamada) |
 | Fixar ou retirar o aplicativo do Dock | [Usar o Dock](../README.md#usar-o-dock) |
+| Saber quando o microfone fica ligado | [Quando o microfone fica ligado](../README.md#quando-o-microfone-fica-ligado) |
 | Ajustar gate, canal e monitor | [Gate, canal e monitor](../README.md#gate-canal-e-monitor) |
 | Guardar presets e configuração | [Presets, backup e atraso](../README.md#presets-backup-e-atraso) |
 | Resolver falta de som | [Roteiro de diagnóstico](../README.md#quando-falta-som) |
 | Entender o código e compilar | [Guia de desenvolvimento](DEVELOPMENT.md) |
 | Preparar assinatura Apple, notarização e Xcode Cloud | [Apple Developer no Mixer](APPLE-DEVELOPER.md) |
 | Conferir cenários testados e pendentes | [Compatibilidade](COMPATIBILITY.md) |
-| Conferir a versão instalada e notarizada localmente | [Notas 5.12.10](releases/5.12.10.md) |
-| Baixar a versão desta entrega | [Release 5.12.10](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.10) |
-| Consultar a publicação anterior | [Notas 5.12.8](releases/5.12.8.md) |
+| Conferir a versão atual | [Notas 5.12.11](releases/5.12.11.md) |
+| Baixar a versão atual | [Release 5.12.11](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11) |
+| Baixar o pacote com o código-fonte, com acesso ao repositório privado | [Release privada 5.12.11](https://github.com/indyhttps/MixerDeAudio-macOS/releases/tag/v5.12.11) |
+| Consultar a publicação anterior, última notarizada | [Notas 5.12.10](releases/5.12.10.md) |
 | Consultar decisões e versões anteriores | [Histórico](CHANGELOG.md) |
 
 ## Pastas e arquivos principais
@@ -70,6 +72,7 @@ Os caminhos de fonte e ferramentas abaixo pertencem ao [repositório privado](ht
 | Buffers, saúde e atraso | `AudioRingBuffer.swift`, `AudioReliability.swift`, `AudioLatencyMeasurement.swift` |
 | Gate e proteção de monitor | `NoiseGate.swift`, `MonitorGuard.swift` |
 | Estado de transmissão e demanda dos medidores | `MixerPresentationState.swift` |
+| Quando o microfone real precisa estar ligado | `MicrophoneDemand.swift` |
 | Presets e configuração portátil | `UserPreset.swift`, `ConfigurationArchive.swift` |
 | Identidade e troca de bundles | `ApplicationIdentity.swift`, `VerifiedBundleReplacement.swift` |
 | Atualização verificada | `UpdateGuards.swift`, `UpdatePipeline.swift`, `ReleaseSignatureVerifier.swift` |
@@ -102,8 +105,8 @@ Execute os comandos a partir da raiz do código-fonte. O [guia de desenvolviment
 | Rodar testes de manifesto, instalação e publicação | `python3 -m unittest discover -s Tests/Release -p 'test_*.py'` |
 | Compilar app e driver universais | `./build.sh` |
 | Preparar e validar os dois ZIPs | `./release.sh` |
-| Conferir o plano de publicação, após preparar pacotes válidos | `./publicar.sh docs/releases/5.12.10.md --dry-run` |
-| Publicar a 5.12.10 somente após validação e autorização | `./publicar.sh docs/releases/5.12.10.md` |
+| Conferir o plano de publicação, após preparar pacotes válidos | `./publicar.sh docs/releases/<versão>.md --dry-run` |
+| Publicar uma versão nos dois repositórios, somente após notarização, validação e autorização | `./publicar.sh docs/releases/<versão>.md` |
 | Remover a própria instalação | `Desinstalar Mixer de Áudio.command` ou a opção Desinstalar no app |
 
 | Ferramentas em `tools/` | Responsabilidade |
@@ -138,7 +141,9 @@ Nenhum segredo, chave privada, relatório pessoal ou backup privado deve ser cop
 
 ## Distribuição e conectores
 
-**5.12.10 instalada e notarizada localmente:** build universal, Developer ID, Hardened Runtime, timestamp, ticket e Gatekeeper conferidos. Passaram 127 Swift, dez testes do relay e sanitizers do driver. Os 171 casos Python foram verificados em execuções complementares: 170 aprovados na suíte completa e módulo 22/22 após corrigir apenas o prazo insuficiente de uma fixture; não houve execução única com os 171 aprovados. O app instalado corresponde ao candidato, e o driver 1.6 instalado permaneceu byte idêntico. As nove preferências e o Dock inteiro ficaram inalterados, com zero itens do Mixer. Roteamento e loopback básico passaram, incluindo dois leitores HAL e zero lacunas de timestamp. A captura nativa confirmou o painel completo; o diagnóstico terminou com zero falhas e zero reparos, sem envio ao suporte. A comparação curta de CPU/RSS foi inconclusiva. Os resultados e limites ficam nas [notas 5.12.10](releases/5.12.10.md). Os resultados históricos abaixo pertencem às versões indicadas.
+A **5.12.11** está publicada para todos no [repositório público](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11) e, com o código-fonte, no [repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/releases/tag/v5.12.11). O app e o driver são os mesmos nos dois pacotes, com assinatura Developer ID e **sem notarização da Apple**. O pacote público leva os manuais atualizados para a publicação; o privado conserva os da preparação. Os resultados da instalação e dos testes ficam nas [notas 5.12.11](releases/5.12.11.md).
+
+**5.12.10, última versão notarizada:** build universal, Developer ID, Hardened Runtime, timestamp, ticket e Gatekeeper conferidos. Passaram 127 Swift, dez testes do relay e sanitizers do driver. Os 171 casos Python foram verificados em execuções complementares: 170 aprovados na suíte completa e módulo 22/22 após corrigir apenas o prazo insuficiente de uma fixture; não houve execução única com os 171 aprovados. O app instalado corresponde ao candidato, e o driver 1.6 instalado permaneceu byte idêntico. As nove preferências e o Dock inteiro ficaram inalterados, com zero itens do Mixer. Roteamento e loopback básico passaram, incluindo dois leitores HAL e zero lacunas de timestamp. A captura nativa confirmou o painel completo; o diagnóstico terminou com zero falhas e zero reparos, sem envio ao suporte. A comparação curta de CPU/RSS foi inconclusiva. Os resultados e limites ficam nas [notas 5.12.10](releases/5.12.10.md). Os resultados históricos abaixo pertencem às versões indicadas.
 
 A **5.12.8** foi publicada e instalada com aparência constante, escala por monitor e proteção dos instaladores. Passaram 121 testes Swift, 79 Python, 10 do relay, sanitizers e os quatro jobs da [CI 38646688474](https://github.com/indyhttps/MixerDeAudio-macOS/actions/runs/38646688474). Dez checks da instalação e 20 do download público passaram, com Ed25519, app/HAL iguais aos ZIPs e nove preferências/Dock preservados. O fonte dos pacotes é `25e08b6f0714ae831c0f8672fd324b4e89600684`; tags e assets da 5.12.7 foram preservados. As ferramentas do suporte tiveram três alertas corrigidos e pnpm audit sem vulnerabilidades conhecidas. Os resultados e limites estão nas [notas 5.12.8](releases/5.12.8.md); os manifestos e ZIPs conservam o fonte de sua criação.
 
@@ -146,11 +151,11 @@ A **5.12.7** tem pacotes validados a partir do fonte `5b631f66ffb987505b07b0d815
 
 | Destino | O que fica nele |
 |---|---|
-| [GitHub privado](https://github.com/indyhttps/MixerDeAudio-macOS) | Fonte, documentação técnica, testes, commit/tag e ZIP completo `Mixer-de-Audio-v5.12.8.zip` |
+| [GitHub privado](https://github.com/indyhttps/MixerDeAudio-macOS) | Fonte, documentação técnica, testes, commit/tag e ZIP completo `Mixer-de-Audio-v5.12.11.zip` |
 | [GitHub público](https://github.com/indyhttps/mixer-de-audio-releases-macos) | README de downloads, manuais e releases de `mixer-de-audio-macos.zip` com assinatura `.sig` |
-| Sites | Relay versão 4 publicado separadamente; `/health` e `/ready` conferidos com HTTP 200, `ready: true`, sem envio de relatório |
-| [Notion](https://app.notion.com/p/39fb69db4e188113a17ce909f6718720) | Registro do projeto, com histórico e demais projetos preservados; 5.12.8 com estado, evidências e limites da entrega |
-| Sentry | Release 5.12.8 sincronizada e relida, associada ao fonte publicado e a um commit; leitura de issues indisponível com a credencial restrita (HTTP 403 confirmado) |
+| Sites | Relay versão 4. **Fora do ar em 28/12/2026:** o endereço usado pelo app responde HTTP 404 (`Site not found`), e o envio de relatórios ao suporte fica indisponível. Última conferência com HTTP 200 e `ready: true`: 14/10/2026 |
+| [Notion](https://app.notion.com/p/39fb69db4e188113a17ce909f6718720) | Registro do projeto, com histórico e demais projetos preservados; 5.12.11 com estado, evidências e limites da entrega |
+| Sentry | Releases 5.12.10 e 5.12.11 registradas e relidas, cada uma com o commit, a data e o link da sua publicação. A credencial do projeto só grava releases; os erros são lidos pelo conector do Sentry |
 
 A entrega 5.12.6 tem 113 testes Swift, 60 testes Python e 10 testes do relay aprovados, além dos harnesses do driver e benchmark arm64. O build universal e a instalação via SelfInstaller do desenho final foram confirmados. O painel de 795 pt apareceu inteiro, com Entrada e gate no mesmo slider, seletor integrado, tiles centralizados e rodapé de ícones com ajuda/AX. O teste do gate 6 → 7 refletiu −36 → −35 dB e terminou restaurado em +6; os nove ajustes e o Dock foram preservados. A entrada estava em silêncio (−90 dB), sem comprovar movimento do medidor com voz ou uso real do VoiceOver. O diagnóstico anterior registrou zero falhas e zero reparos. Os dois pacotes foram publicados, com downloads e `releases/latest` conferidos. O ZIP público e sua assinatura foram baixados sem credenciais; hashes, bytes e Ed25519 passaram. O app e o driver instalados coincidem com o ZIP público baixado e com o ZIP privado validado. Os quatro jobs da [CI 38599070069](https://github.com/indyhttps/MixerDeAudio-macOS/actions/runs/38599070069) passaram no fonte `9fa15f75e2ca3d293d2e8edfdddcb835256dbfc1`. ZIPs, manifestos e tag do fonte conservam esse commit; a tag pública conserva `d904eba6a386f5347cb159d61f52609ac6edefc9`, e o registro editorial final fica em `main`. O relay Sites v4 foi publicado de forma independente.
 
@@ -171,7 +176,8 @@ A tag, a versão e o commit da entrega devem corresponder aos manifestos e pacot
 
 | Release | Assunto |
 |---|---|
-| [5.12.10 — instalada localmente](releases/5.12.10.md) | Diagnóstico sem consulta adicional, privacidade clara e ativação imediata da telemetria; notarizada, publicação pendente |
+| [5.12.11 — atual](releases/5.12.11.md) | Microfone ligado somente durante o uso; painel **Em espera** |
+| [5.12.10 — última notarizada](releases/5.12.10.md) | Diagnóstico sem consulta adicional, privacidade clara e ativação imediata da telemetria; notarizada |
 | [5.12.9 — local anterior](releases/5.12.9.md) | Instalação/remoção protegidas, menor atividade visual e primeira instalação notarizada |
 | [5.12.8](releases/5.12.8.md) | Aparência constante, painel por monitor e instaladores protegidos |
 | [5.12.7](releases/5.12.7.md) | VU responsivo, preset atual e cartão Microfone |
@@ -187,4 +193,4 @@ A tag, a versão e o commit da entrega devem corresponder aos manifestos e pacot
 | [5.11.0](releases/5.11.0.md) | Melhorias de configuração, diagnóstico e confiabilidade |
 | [5.10.4](releases/5.10.4.md) | Distribuição e verificações da versão anterior |
 
-Notas antigas preservam o contexto da versão em que foram escritas. A instalação local autenticada fica nas notas 5.12.10; a última publicação pública continua na 5.12.8. Confirmações humanas anteriores não são apresentadas como novos testes desta versão.
+Notas antigas preservam o contexto da versão em que foram escritas. O estado da instalação e da publicação atuais fica nas notas 5.12.11. Confirmações humanas anteriores não são apresentadas como novos testes desta versão.

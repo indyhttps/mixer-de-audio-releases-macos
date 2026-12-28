@@ -1,10 +1,19 @@
 # Histórico do Mixer de Áudio
 
-**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas 5.12.10](releases/5.12.10.md) · [Releases oficiais](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases)
+**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas 5.12.11](releases/5.12.11.md) · [Releases oficiais](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases)
 
 Este arquivo preserva integralmente as entradas de versão que estavam no README. Elas descrevem o comportamento e as verificações de cada época; os procedimentos atuais ficam no [manual](../README.md) e no [guia de desenvolvimento](DEVELOPMENT.md).
 
 ---
+
+## Versão 5.12.11 — microfone ligado somente durante o uso — 2026-12-28
+
+- O microfone real só é aberto enquanto um aplicativo usa **Mixer de Áudio — Microfone**, com **Ouvir minha voz** ativo ou durante **Calibrar**, **Medir atraso** e **Diagnóstico**. Cerca de 3 segundos depois do último uso ele é solto e deixa de aparecer no indicador e no painel de microfone do macOS.
+- Sem uso, o painel, a barra de menus, as Preferências e o relatório mostram **Em espera**, com a fonte que será ligada. Não é falha e não exige **Reconectar**. O painel confirma **Enviando** assim que chega o primeiro áudio, sem esperar a verificação seguinte.
+- Avisos do CoreAudio passam a ser registrados uma única vez por dispositivo: em Swift, a remoção responde sucesso sem remover, e os avisos se acumulariam a cada liga/desliga.
+- DSP, gate, buffers, presets, calibrações, driver 1.6 e composição do painel preservados. Verificações, instalação e limites nas [notas 5.12.11](releases/5.12.11.md).
+- **Validação:** 140 testes Swift, 178 casos Python e os testes do driver aprovados no código do pacote. Uma revisão independente encontrou quatro falhas em situações raras, corrigidas com teste antes da publicação. Instalada neste Mac com ajustes, driver e Dock preservados; a usuária conferiu **Ouvir minha voz** e o Discord na versão final, com o microfone ligando 0,07 segundo após o uso começar e desligando 3,2 segundos após terminar.
+- **Publicação:** para todos na [release v5.12.11](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11), com Developer ID e sem notarização da Apple; o pacote com o código-fonte fica na [release privada](https://github.com/indyhttps/MixerDeAudio-macOS/releases/tag/v5.12.11). A 5.12.10 continua disponível e é a última notarizada. Quem a usa precisa instalar a versão nova pelo ZIP: a atualização pelo próprio app não funciona na 5.12.10 nem na 5.12.11.
 
 ## Versão 5.12.10 — diagnóstico local e privacidade clara — 2026-11-02
 

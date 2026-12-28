@@ -1,10 +1,26 @@
 # Compatibilidade e validação de campo
 
-**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas locais 5.12.10](releases/5.12.10.md)
+**Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas 5.12.11](releases/5.12.11.md)
 
-Esta matriz separa a validação local da **5.12.10/driver 1.6** das evidências históricas. Esta entrega sucede a publicação 5.12.8. A entrada permanece **Mixer de Áudio — Microfone**; DSP, código C/versão do driver, gate, buffers, presets, painel e Dock opcional foram preservados. Resultados anteriores não constituem novos testes da 5.12.10.
+Esta matriz separa a validação local das evidências históricas. A **5.12.11/driver 1.6** muda somente quando o microfone real fica ligado; seus resultados ficam na próxima seção. A entrada permanece **Mixer de Áudio — Microfone**; DSP, código C/versão do driver, gate, buffers, presets, painel e Dock opcional foram preservados. Resultados anteriores não constituem novos testes da 5.12.11.
 
 A evidência histórica vem de [REVISAO-CETICA.md no repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/REVISAO-CETICA.md) e do [histórico de versões](CHANGELOG.md). O registro privado exige acesso; confira as notas e os documentos correspondentes ao pacote usado. Registre aqui a versão do app/driver, macOS, consumidor, dispositivo e resultado ao executar um cenário novo.
+
+## Validação local 5.12.11 — 2026-12-28
+
+App 5.12.11/driver 1.6, macOS 27.2.1, Apple Silicon, uma interface USB como fonte e AirPods como entrada e
+saída padrão do Mac. O uso dos microfones foi lido da HAL por um observador que não abre dispositivos.
+
+| Cenário | Resultado observado |
+|---|---|
+| Mixer aberto, Voz ligada, sem uso | Nenhum microfone em uso; o processo do Mixer sem entrada aberta. |
+| **Ouvir minha voz** | Microfone ligado com o botão e desligado depois de desativado. O instante dos cliques não foi registrado. |
+| Discord | Microfone ligado 0,07 segundo depois de o Discord abrir a entrada e desligado 3,2 segundos depois de ele a soltar. O registro não distingue chamada de **Teste do microfone**. |
+| Indicador aceso após o teste do Discord | Visto com a primeira compilação da 5.12.11: o Discord continuava com a entrada aberta. Não é falha do Mixer; ele desliga quando o último aplicativo solta a entrada. |
+| Entrada padrão do Mac | O microfone dos AirPods, padrão do sistema, não foi aberto enquanto o Mixer ligava e desligava a fonte escolhida. |
+| Pendências | AirPods como fonte, inclusive sair do modo de chamada durante a espera; aplicativos que mantêm a entrada aberta, como o OBS; FaceTime, Meet e WhatsApp; dormir e acordar; VoiceOver; Intel e macOS 15. |
+
+Resultados completos nas [notas 5.12.11](releases/5.12.11.md).
 
 ## Validação local 5.12.10 — 2026-11-02
 

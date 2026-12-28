@@ -1,6 +1,6 @@
 # Mixer de Áudio — manual de uso
 
-**Acesso rápido:** [Instalar](#instalar) · [Configurar chamada](#configurar-a-chamada) · [Gate e monitor](#gate-canal-e-monitor) · [Presets e backup](#presets-backup-e-atraso) · [Diagnóstico](#quando-falta-som) · [Mapa do projeto](docs/INDEX.md)
+**Acesso rápido:** [Instalar](#instalar) · [Configurar chamada](#configurar-a-chamada) · [Quando o microfone liga](#quando-o-microfone-fica-ligado) · [Gate e monitor](#gate-canal-e-monitor) · [Presets e backup](#presets-backup-e-atraso) · [Diagnóstico](#quando-falta-som) · [Mapa do projeto](docs/INDEX.md)
 
 **Sua voz, do seu jeito.**
 
@@ -10,22 +10,22 @@ Com controles de altura e timbre, você pode experimentar combinações, ouvir o
 
 Para começar, instale o app, escolha seu microfone físico no Mixer e selecione **Mixer de Áudio — Microfone** no aplicativo de chamada ou gravação. Mantenha seus fones como saída de som. As instruções abaixo explicam cada etapa; a [matriz de compatibilidade](docs/COMPATIBILITY.md) registra os cenários já observados e os que ainda precisam de teste.
 
-**Versão 5.12.10.** Esta entrega reúne instalação protegida, assinatura Developer ID, notarização Apple, diagnóstico sem consulta extra de atualização e informações mais claras sobre privacidade. O motor de voz, os presets e a composição do painel foram preservados. Consulte as [notas 5.12.10](docs/releases/5.12.10.md) para conhecer as verificações e os limites.
+**Versão 5.12.11.** Seu microfone passa a ser ligado somente durante o uso: quando um aplicativo usa **Mixer de Áudio — Microfone**, com **Ouvir minha voz** ativo ou durante um teste pedido no painel. Fora disso, o painel mostra **Em espera** e o microfone não aparece no indicador do macOS. O motor de voz, os presets, o driver e a composição do painel foram preservados. Veja [Quando o microfone fica ligado](#quando-o-microfone-fica-ligado) e as [notas 5.12.11](docs/releases/5.12.11.md), com as verificações e os limites.
 
-O instalador gratuito está na [release 5.12.10](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.10); o pacote completo com fontes pertence somente ao [repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/releases). A distribuição conserva o driver **1.6**. O [histórico de versões](docs/CHANGELOG.md) registra as entregas anteriores, cujos artefatos permanecem preservados.
+O instalador gratuito está na [release 5.12.11](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11); o pacote completo com fontes pertence somente ao [repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/releases). A distribuição conserva o driver **1.6**. O [histórico de versões](docs/CHANGELOG.md) registra as entregas anteriores, cujos artefatos permanecem preservados.
 
 ## Instalar
 
 Requisitos: macOS 15 ou mais novo. A distribuição é preparada para Apple Silicon e Intel.
 
-Para instalar ou atualizar, use o ZIP da release oficial correspondente à versão desejada.
+**Se você já usa o Mixer**, instale a versão nova pelo ZIP, com os mesmos passos; seus ajustes são preservados. Na 5.12.10 e na 5.12.11, a opção **Atualizar para…** do menu da barra não conclui a instalação, por uma falha na conferência da assinatura. A voz não é afetada.
 
-1. Baixe uma versão cujas notas confirmem assinatura Developer ID e notarização. Extraia o ZIP.
+1. Baixe `mixer-de-audio-macos.zip` na [release 5.12.11](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.11) e extraia o ZIP.
 2. Se o Mixer estiver aberto, use **Sair**. Abra **Mixer de Áudio.app** na pasta extraída e siga a instalação em **Aplicativos**; o macOS pode pedir sua senha de administrador.
 3. Quando o Mixer solicitar, autorize a instalação do dispositivo virtual. Faça isso fora de uma chamada e reabra os aplicativos de áudio depois.
 4. Autorize o acesso ao microfone quando o macOS pedir. Abra o painel pela barra de menus para escolher seu microfone e ajustar a voz.
 
-Se o macOS bloquear a abertura, confira a origem do download e a assinatura e notarização registradas nas notas dessa versão antes de prosseguir.
+**Se o macOS bloquear a abertura:** a 5.12.11 tem assinatura Developer ID, mas não passou pela notarização da Apple. Por isso, uma cópia baixada pelo navegador não abre na primeira tentativa. Confira se o ZIP veio da release oficial. Depois, abra **Ajustes do Sistema → Privacidade e Segurança**, role até **Segurança** e clique em **Abrir Mesmo Assim**, como explica a [Apple](https://support.apple.com/pt-br/102445). A última versão notarizada é a [5.12.10](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.10), que mantém o microfone ligado enquanto a **Voz** estiver ativa.
 
 O instalador copia ou atualiza o app em **Aplicativos** e remove a cópia temporária após validar o destino. Uma instalação cancelada ou falha conserva essa cópia para nova tentativa. Depois, abra o Mixer em **Aplicativos**, pela barra de menus ou por um atalho que você tenha escolhido fixar no Dock.
 
@@ -45,7 +45,7 @@ O Mixer funciona na barra de menus e pode ficar fora do Dock mesmo enquanto est�
 
 ## Configurar a chamada
 
-No cartão **Microfone**, escolha seu **microfone real**. O seletor mostra a fonte efetivamente capturada, inclusive ao seguir o padrão do sistema ou usar outra fonte temporariamente. O menu preserva sua escolha; a ajuda e a descrição de acessibilidade informam a seleção e o uso atual. Sem captura, o seletor mostra a escolha ou **Microfone indisponível**.
+No cartão **Microfone**, escolha seu **microfone real**. O seletor mostra a fonte efetivamente capturada, inclusive ao seguir o padrão do sistema ou usar outra fonte temporariamente. O menu preserva sua escolha; a ajuda e a descrição de acessibilidade informam a seleção e o uso atual. Enquanto ninguém usa o microfone, o seletor mostra a fonte que será ligada; sem fonte disponível, mostra a escolha ou **Microfone indisponível**.
 
 | Aplicativo | Microfone a selecionar nele | Saída de som |
 |---|---|---|
@@ -65,10 +65,24 @@ No FaceTime, abra o menu **Vídeo** na barra de menus e escolha o microfone dedi
 
 - Clique no ícone da barra de menus para abrir o painel; o botão direito abre o menu completo.
 - O controle superior mostra o **nome do preset atual**. Abra seu menu para escolher uma voz de fábrica ou salva, salvar a voz atual ou gerenciar presets. Sem correspondência com os valores de altura e timbre, ele mostra **Personalizado**. **Neutro** retorna os dois controles para zero em um clique. **Altura** e **Timbre** permitem ajustes finos; no WSOLA atual, ambos contribuem para a transposição combinada.
-- **Microfone: Mudo** interrompe o envio; **Enviando** depende da captura e do roteamento saudáveis. O tile também informa **Desligado**, **Sem microfone**, **Conectando** ou **Interrompido**, e a barra de menus usa o mesmo estado. **Voz: Desligada** desliga o processamento; **Ligada** solicita sua ativação.
+- **Microfone: Em espera** indica que ninguém está usando o microfone do Mixer e que o seu está desligado; **Enviando** depende da captura e do roteamento saudáveis; **Mudo** interrompe o envio. O tile também informa **Desligado**, **Sem microfone**, **Conectando** ou **Interrompido**, e a barra de menus usa o mesmo estado. **Voz: Desligada** desliga o processamento; **Ligada** solicita sua ativação.
 - **Entrada** mostra o sinal cru; **Saída** mostra o sinal entregue pelo Mixer aos aplicativos. A recepção na chamada também depende da entrada selecionada no aplicativo.
 - Os botões circulares com legenda **Fechar** e **Sair** escondem o painel mantendo o áudio ou encerram o aplicativo, respectivamente. **Reconectar**, **Diagnóstico** e **Desinstalar** também ficam na linha de ações. A ajuda ao passar o ponteiro e os nomes de acessibilidade identificam cada ação. O painel principal abre no canto superior direito do monitor da abertura e reduz proporcionalmente para mostrar tudo sem rolagem, com cabeçalho próprio para arrastar; as janelas auxiliares permitem redimensionar.
-- A cápsula no rodapé mostra estados curtos, como **Ativo**, **Microfone mudo** ou **Desligado**. Um aviso recente aparece como **Novo aviso**. Clique para abrir os detalhes do áudio e o aviso completo, apresentados com texto centralizado. **Todos os avisos…** abre **Estado e avisos**, uma janela compacta com estado atual e histórico centralizados; ela permite rolagem e redimensionamento. As mensagens usam inicial maiúscula, como **Ativo**, também nos detalhes. As opções do painel dão acesso a **Preferências**, **Presets de voz** e **Guia de uso**.
+- A cápsula no rodapé mostra estados curtos, como **Ativo**, **Em espera**, **Microfone mudo** ou **Desligado**. Um aviso recente aparece como **Novo aviso**. Clique para abrir os detalhes do áudio e o aviso completo, apresentados com texto centralizado. **Todos os avisos…** abre **Estado e avisos**, uma janela compacta com estado atual e histórico centralizados; ela permite rolagem e redimensionamento. As mensagens usam inicial maiúscula, como **Ativo**, também nos detalhes. As opções do painel dão acesso a **Preferências**, **Presets de voz** e **Guia de uso**.
+
+## Quando o microfone fica ligado
+
+Com a **Voz** ligada, o Mixer fica de prontidão, mas seu microfone só é ligado durante o uso. Em espera, ele não aparece no indicador nem no painel de microfone do macOS, e as barras de **Níveis** ficam paradas.
+
+| Situação | Seu microfone |
+|---|---|
+| Nenhum aplicativo usando **Mixer de Áudio — Microfone** | Desligado; o painel mostra **Em espera** |
+| Um aplicativo começa a usar **Mixer de Áudio — Microfone** | Liga sozinho |
+| O último aplicativo para de usar | Desliga sozinho, cerca de 3 segundos depois |
+| **Ouvir minha voz** ativo | Ligado até você desativar |
+| **Calibrar**, **Medir atraso** ou **Diagnóstico** | Ligado somente durante o teste |
+
+Um aplicativo que mantém o microfone aberto, como um programa de gravação com essa entrada adicionada, mantém o Mixer ligado mesmo sem você falar. O Discord, por exemplo, pode continuar com ele aberto depois de terminado o **Teste do microfone** em **Voz e vídeo**; o indicador apaga cerca de 3 segundos depois que ele o solta. O painel de microfone do macOS mostra qual aplicativo está usando. Como o microfone liga no instante em que o uso começa, a primeira sílaba pode se perder; com fones Bluetooth, a troca para o modo de chamada pode levar mais tempo.
 
 ## Gate, canal e monitor
 
@@ -91,7 +105,7 @@ Em **Presets de voz**, salve a voz atual, renomeie, duplique ou atualize um pres
 ## Quando falta som
 
 1. Confira se o aplicativo da chamada usa **Mixer de Áudio — Microfone**, principalmente após atualizar de uma versão com duas entradas.
-2. Confira **Voz: Ligada**, **Microfone: Enviando**, a fonte exibida no seletor do cartão **Microfone** e o medidor **Saída**.
+2. Com o aplicativo usando o microfone, confira **Voz: Ligada**, **Microfone: Enviando**, a fonte exibida no seletor do cartão **Microfone** e o medidor **Saída**. Se continuar **Em espera**, o aplicativo não está usando **Mixer de Áudio — Microfone**: volte ao passo 1.
 3. Use **Reconectar** depois de uma transição de dispositivo.
 4. Abra **Diagnóstico** para gerar e ler um relatório local. Driver e roteamento podem ser reparados durante a verificação.
 5. Se precisar de suporte, confira a prévia e use **Enviar este relatório ao suporte**. O envio ao canal privado do Discord é uma ação separada; o relatório não inclui gravação de voz.
@@ -117,9 +131,8 @@ Os pacotes públicos completos também incluem **Desinstalar Mixer de Áudio.com
 | Assinatura Apple, notarização e Xcode Cloud | [Apple Developer no Mixer](docs/APPLE-DEVELOPER.md) |
 | Os cenários conferidos e as pendências de campo | [Compatibilidade](docs/COMPATIBILITY.md) |
 | O histórico completo de versões | [Changelog](docs/CHANGELOG.md) |
-| A versão instalada e notarizada localmente | [Notas 5.12.10 — diagnóstico local e privacidade clara](docs/releases/5.12.10.md) |
-| A última publicação pública | [Notas 5.12.8 — aparência constante e painel por monitor](docs/releases/5.12.8.md) |
-| A entrega anterior | [Notas 5.12.7 — VU responsivo e preset atual](docs/releases/5.12.7.md) |
+| A versão atual | [Notas 5.12.11 — microfone ligado somente durante o uso](docs/releases/5.12.11.md) |
+| A publicação anterior, última notarizada | [Notas 5.12.10 — diagnóstico local e privacidade clara](docs/releases/5.12.10.md) |
 | As melhorias da 5.11.0 | [Registro das melhorias](docs/IMPROVEMENTS-5.11.0.md) |
 | As regras e os resultados de revisão | [AGENTS — privado](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/AGENTS.md) · [REVISAO-CETICA — privado](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/REVISAO-CETICA.md) |
 
@@ -127,6 +140,8 @@ Os pacotes públicos completos também incluem **Desinstalar Mixer de Áudio.com
 
 | Versão | Assunto |
 |---|---|
+| [5.12.9](docs/releases/5.12.9.md) | Instalação protegida e menor trabalho visual |
+| [5.12.8](docs/releases/5.12.8.md) | Aparência constante e painel por monitor |
 | [5.12.7](docs/releases/5.12.7.md) | VU responsivo e preset atual |
 | [5.12.6](docs/releases/5.12.6.md) | Confiabilidade do driver, interface e manutenção |
 | [5.12.5](docs/releases/5.12.5.md) | Dock opcional |
