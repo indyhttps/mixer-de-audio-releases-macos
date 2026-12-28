@@ -2,9 +2,25 @@
 
 **Navegação:** [Mapa do projeto](INDEX.md) · [Manual de uso](../README.md) · [Notas 5.12.12](releases/5.12.12.md)
 
-Esta matriz separa a validação local das evidências históricas. A **5.12.12/driver 1.6** muda o ícone, a atualização pelo app e os dados enviados ao Sentry. A entrada permanece **Mixer de Áudio — Microfone**; captura, DSP, código C/versão do driver, gate, buffers, presets, painel e Dock opcional são os da 5.12.11, cujos resultados ficam na próxima seção. Resultados anteriores não constituem novos testes da 5.12.12.
+Esta matriz separa a validação local das evidências históricas. A **5.12.12/driver 1.6** muda o ícone, a atualização pelo app e os dados enviados ao Sentry. A entrada permanece **Mixer de Áudio — Microfone**; captura, DSP, código C/versão do driver, gate, buffers, presets, painel e Dock opcional são os da 5.12.11, cujos resultados ficam na seção daquela versão. Resultados anteriores não constituem novos testes da 5.12.12.
 
 A evidência histórica vem de [REVISAO-CETICA.md no repositório privado](https://github.com/indyhttps/MixerDeAudio-macOS/blob/main/REVISAO-CETICA.md) e do [histórico de versões](CHANGELOG.md). O registro privado exige acesso; confira as notas e os documentos correspondentes ao pacote usado. Registre aqui a versão do app/driver, macOS, consumidor, dispositivo e resultado ao executar um cenário novo.
+
+## Validação local 5.12.12 — 2026-12-28
+
+App 5.12.12/driver 1.6, macOS 27.2.1, Apple Silicon. Chamadas e gravações não foram repetidas: a captura, o motor de
+voz e o driver são os da 5.12.11.
+
+| Cenário | Resultado observado |
+|---|---|
+| Instalação e configuração | Troca pelo instalador do próprio app; todos os arquivos iguais aos do pacote; driver, ajustes e Dock preservados. |
+| Mixer aberto, Voz ligada, sem uso | Nenhum microfone em uso. |
+| Ícone | O macOS mostra o app instalado com o desenho novo. Para o macOS 15, foram conferidas somente as imagens do pacote. |
+| **Atualizar para…**, pela internet e em cópias isoladas | A 5.12.8 e o código novo chegaram à 5.12.12 publicada. O código da 5.12.11 recusou o pacote e manteve a versão instalada. |
+| Registro de erros no Sentry | Evento de teste relido no serviço sem o endereço IP, a cidade, a região e o país. |
+| Pendências | As mesmas da 5.12.11, na próxima seção. |
+
+Resultados completos nas [notas 5.12.12](releases/5.12.12.md).
 
 ## Validação local 5.12.11 — 2026-12-28
 

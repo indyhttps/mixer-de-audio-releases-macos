@@ -11,7 +11,9 @@ Este arquivo preserva integralmente as entradas de versão que estavam no README
 - **Ícone:** alto-falante branco com duas ondas sobre vidro escuro, em camadas Liquid Glass. Acompanha as aparências padrão, escura, transparente e tonalizada do macOS 26 ou mais novo; o macOS 15 usa imagens prontas do mesmo desenho. O símbolo da barra de menus e o painel não mudaram.
 - **Atualizar para…** volta a concluir a instalação. A regra da equipe chegava ao `codesign -R` sem o sinal `=`, e o app recusava qualquer pacote nas versões assinadas com Developer ID. Quem usa a 5.12.10 ou a 5.12.11 precisa do ZIP mais uma vez.
 - **Privacidade:** cada evento da telemetria leva um endereço neutro, e o registro no Sentry fica sem o IP e sem a cidade. Preferências e o manual explicam a mudança, que vale da 5.12.12 em diante.
-- DSP, gate, buffers, presets, calibrações, captura, driver 1.6 e composição do painel preservados. Verificações e limites nas [notas 5.12.12](releases/5.12.12.md).
+- DSP, gate, buffers, presets, calibrações, captura, driver 1.6 e composição do painel preservados. Verificações, instalação e limites nas [notas 5.12.12](releases/5.12.12.md).
+- **Validação:** 141 testes Swift, 180 casos Python, os testes do driver e os quatro trabalhos da CI aprovados no código do pacote. Instalada neste Mac com ajustes, driver e Dock preservados. Depois da publicação, a atualização pela internet foi ensaiada em cópias isoladas: a 5.12.8 e o código novo chegaram à 5.12.12; o código da 5.12.11 recusou o pacote e manteve a versão que tinha.
+- **Publicação:** para todos na [release v5.12.12](https://github.com/indyhttps/mixer-de-audio-releases-macos/releases/tag/v5.12.12), com Developer ID e sem notarização da Apple; o pacote com o código-fonte fica na [release privada](https://github.com/indyhttps/MixerDeAudio-macOS/releases/tag/v5.12.12). A 5.12.10 continua sendo a última notarizada.
 
 ## Versão 5.12.11 — microfone ligado somente durante o uso — 2026-12-28
 
